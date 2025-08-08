@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="ff26038d8c9d4346943603fc82161bee" Name="Diagram1">
+        <EntityTypeShape EntityType="EconomyModel.altertable" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.tbl_Admin" Width="1.5" PointX="2.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.tbl_Categories" Width="1.5" PointX="3" PointY="7.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.tbl_ComingSoon" Width="1.5" PointX="0.75" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.tbl_Discount" Width="1.5" PointX="7.5" PointY="3.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.tbl_Events" Width="1.5" PointX="5.25" PointY="3.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.tbl_Language" Width="1.5" PointX="0.75" PointY="8" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.tbl_OffProducts" Width="1.5" PointX="7.5" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.tbl_Products" Width="1.5" PointX="7.5" PointY="14.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.tbl_Purchase" Width="1.5" PointX="12" PointY="1" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.tbl_SubCategory" Width="1.5" PointX="5.25" PointY="7.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.tbl_Users" Width="1.5" PointX="9.75" PointY="1.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.View_CategoryLanguage" Width="1.5" PointX="9.75" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.View_ComingSoon" Width="1.5" PointX="9.75" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.View_Discount" Width="1.5" PointX="0.75" PointY="11.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.View_OffProd" Width="1.5" PointX="2.75" PointY="11.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.View_Prod" Width="1.5" PointX="4.75" PointY="11.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="EconomyModel.View_Purchase" Width="1.5" PointX="11.75" PointY="5.75" IsExpanded="true" />
+        <AssociationConnector Association="EconomyModel.FK_tbl_Categories_tbl_Language" ManuallyRouted="false" />
+        <AssociationConnector Association="EconomyModel.FK_tbl_SubCategory_tbl_Categories" ManuallyRouted="false" />
+        <AssociationConnector Association="EconomyModel.FK_tbl_Discount_tbl_Events" ManuallyRouted="false" />
+        <AssociationConnector Association="EconomyModel.FK_tbl_Discount_tbl_SubCategory" ManuallyRouted="false" />
+        <AssociationConnector Association="EconomyModel.FK_tbl_OffProducts_tbl_SubCategory" ManuallyRouted="false" />
+        <AssociationConnector Association="EconomyModel.FK_tbl_Products_tbl_SubCategory1" ManuallyRouted="false" />
+        <AssociationConnector Association="EconomyModel.FK_tbl_Purchase_tbl_Users" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

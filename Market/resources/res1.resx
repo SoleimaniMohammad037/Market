@@ -1,0 +1,67 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>1.3</value></resheader><resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader><resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader><data name="i_PhoneNumber" xml:space="preserve"><value>025-31321213</value></data>
+  <data name="i_Return" xml:space="preserve"><value>30 Days Return</value></data>
+  <data name="i_Support" xml:space="preserve"><value>24/7 Support</value></data>
+  <data name="i_SearchBox" xml:space="preserve"><value>What Do You Need?</value></data>
+  <data name="i_MostViewed" xml:space="preserve"><value>Most Viewed</value></data>
+  <data name="i_LeastRemained" xml:space="preserve"><value>Least Remained</value></data>
+  <data name="i_PaymentExp" xml:space="preserve"><value>100% Secure Payment</value></data>
+  <data name="i_Opportunity" xml:space="preserve"><value>Don't Lose The Opportunity!</value></data>
+  <data name="i_CallUs" xml:space="preserve"><value>Call Us :</value></data>
+  <data name="i_BestSellers" xml:space="preserve"><value>Best Sellers</value></data>
+  <data name="i_Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="i_ColorsFilter" xml:space="preserve"><value>Colors</value></data>
+  <data name="i_Best Sellers" xml:space="preserve"><value>BEST SELLERS</value></data>
+  <data name="i_MostBenefit" xml:space="preserve"><value>Most Benefit</value></data>
+  <data name="i_Contact Us" xml:space="preserve"><value>CONTACT US</value></data>
+  <data name="i_SubCategories" xml:space="preserve"><value>SubCategories</value></data>
+  <data name="i_NewArrivals" xml:space="preserve"><value>New Arrivals</value></data>
+  <data name="i_Payment" xml:space="preserve"><value>Secure Payment</value></data>
+  <data name="i_Off" xml:space="preserve"><value>% OFF!</value></data>
+  <data name="i_ReturnExp" xml:space="preserve"><value>If goods have Problem</value></data>
+  <data name="i_PriceFilter" xml:space="preserve"><value>Filter By Price</value></data>
+  <data name="i_SupportExp" xml:space="preserve"><value>Dedicated Support</value></data>
+  <data name="i_BrandsFilter" xml:space="preserve"><value>Brands</value></data>
+  <data name="i_ComingSoon" xml:space="preserve"><value>COMING SOON</value></data>
+  <data name="i_Brand" xml:space="preserve"><value>Some Of Our Customers</value></data>
+  <data name="i_TopCategories" xml:space="preserve"><value>Top Categories</value></data>
+  <data name="i_Delivery" xml:space="preserve"><value>Free Delivery</value></data>
+  <data name="i_saveup" xml:space="preserve"><value>SHOP EVENTS AND SAVE UP TO</value></data>
+  <data name="i_Today's Deal" xml:space="preserve"><value>TODAY'S DEAL</value></data>
+  <data name="i_Soon" xml:space="preserve"><value>Coming Soon ...</value></data>
+  <data name="i_Deal" xml:space="preserve"><value>Deal Off The Week!</value></data>
+  <data name="i_Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="i_Home" xml:space="preserve"><value>HOME</value></data>
+  <data name="i_About Us" xml:space="preserve"><value>ABOUT US</value></data>
+  <data name="i_Specific" xml:space="preserve"><value>Specific Products</value></data>
+  <data name="i_DeliveryExp" xml:space="preserve"><value>For all order over 700000</value></data>
+  <data name="i_Similar" xml:space="preserve"><value>Similar Products</value></data>
+  </root>

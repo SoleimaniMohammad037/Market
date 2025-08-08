@@ -1,0 +1,117 @@
+﻿
+@{
+    ViewBag.Title = "ComingSoon";
+    Layout = "~/Views/Shared/BlankLayout.cshtml";
+}
+
+@section soon{
+
+    <script>
+        $(document).ready(function () {
+            $.post("/Home/soonevents")
+
+                .done(function (res) {
+                    if (res.stat == true) {
+
+                        for (var item in res.prod) {
+                            $("#comingcontent").append(
+                                '<div class="centermode error-msg-area display-table"  style="background-image:url(' + res.prod[item].ComingImage + '")>' +
+                                '<div class="vertical-middle">' +
+                                '<div class="container">' +
+                                '<div class="row align-items-center">' +
+                                '<div class="col-lg-12">' +
+                                '<div class= "error-msg text-center" > ' +
+                                '<div class="example clock-wrapper">' +
+                                '<div id="soonbegins_' + res.prod[item].pkID + '" class="clock"></div>' +
+                                '</div>' +
+                                '</div>' +
+                                '</div>' +
+                                '</div>' +
+                                '</div>' +
+                                '</div>' +
+                                '</div>'
+                            )
+                           
+                            var match = /\/Date\((\d+)\)\//.exec(res.prod[item].ComingDateTime),
+                                num = match && parseInt(match[1], 10);
+                            var flipid = $(this).attr("id");
+
+                            var now = new Date().getTime();
+
+                            var distance = Math.floor((num - now) / 1000);
+
+                            var clock;
+                            // Instantiate a counter
+                            clock = new FlipClock($("#soonbegins_" + res.prod[item].pkID), distance, {
+                                clockFace: 'DailyCounter',
+                                autoStart: true,
+                                countdown: true
+                            });
+                        }
+                        $("#comingcontent").slick({
+                            dots: true,
+                            list: false,
+                            autoplay: true,
+                            autoplaySpeed: 5000,
+                            infinite: true,
+                            speed: 700,
+                            slidesToShow: 1,
+                            slidesToScroll: 1,
+                            adaptiveHeight: true,
+                            arrows: false,
+                            pauseOnFocus: false,
+                            pauseOnHover:false,
+                            prevArrow: '<i class="fa fa-angle-left"></i>',
+                            nextArrow: '<i class="fa fa-angle-right"></i>',
+                            responsive: [
+                                {
+                                    breakpoint: 1400,
+                                    settings: {
+                                        slidesToShow: 1,
+                                        slidesToScroll: 1,
+                                    }
+                                },
+                                {
+                                    breakpoint: 993,
+                                    settings: {
+                                        slidesToShow: 1,
+                                        slidesToScroll: 1,
+                                    }
+                                },
+                                {
+                                    breakpoint: 769,
+                                    settings: {
+                                        slidesToShow: 1,
+                                        slidesToScroll: 1,
+                                    }
+                                },
+                                {
+                                    breakpoint: 361,
+                                    settings: {
+                                        slidesToShow: 1,
+                                        slidesToScroll: 1,
+                                    }
+                                }
+                            ]
+                        });
+                    }
+                    else if (res.stat == false) {
+                        alert(res.prod);
+                    }
+                })
+
+                .fail(function () {
+
+                })
+
+                .always(function () {
+
+                });
+        })
+
+
+    </script>
+
+
+}
+

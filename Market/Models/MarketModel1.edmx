@@ -1,0 +1,1502 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+      <Schema Namespace="EconomyModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="altertable">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Name" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="Family" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="fkperson" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tbl_Admin">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Name" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="Family" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="Password" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="Username" Type="nvarchar" MaxLength="40" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tbl_Categories">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Categories" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="ImagePath" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="CategCode" Type="int" Nullable="false" />
+          <Property Name="fklangID" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tbl_ComingSoon">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ComingImage" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="ComingDateTime" Type="datetime" Nullable="false" />
+          <Property Name="SCode" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tbl_Discount">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Name" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="shortSpecs" Type="nvarchar" MaxLength="400" Nullable="false" />
+          <Property Name="ProductImage" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="AllSpecs" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="fkEvent" Type="int" Nullable="false" />
+          <Property Name="MainPrice" Type="int" Nullable="false" />
+          <Property Name="LowerPrice" Type="int" Nullable="false" />
+          <Property Name="ProdBrand" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="ProdColor" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="ProdUniCode" Type="int" />
+          <Property Name="discHashed" Type="nvarchar" MaxLength="100" />
+          <Property Name="EndDateTime" Type="datetime" Nullable="false" />
+          <Property Name="ProdDesc" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="DiscQuantity" Type="int" Nullable="false" />
+          <Property Name="DiscountSold" Type="int" />
+          <Property Name="fkSubCategory" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tbl_Events">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Titlee" Type="nvarchar" MaxLength="100" />
+          <Property Name="Imagee" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="subTitle" Type="nvarchar" MaxLength="100" />
+          <Property Name="Announcement" Type="nvarchar" MaxLength="100" />
+          <Property Name="EHashed" Type="nvarchar" MaxLength="100" />
+          <Property Name="ECode" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tbl_Language">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="lang" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="langName" Type="nvarchar" MaxLength="40" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tbl_OffProducts">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="OffName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="OffShortSpec" Type="nvarchar" MaxLength="400" Nullable="false" />
+          <Property Name="OffProdImage" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="OffAllSpec" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="OffFKSubCateg" Type="int" Nullable="false" />
+          <Property Name="OffMainPrice" Type="int" Nullable="false" />
+          <Property Name="OffLowerPrice" Type="int" Nullable="false" />
+          <Property Name="OffProdBrand" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="OffProdColor" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="OffProdCode" Type="int" />
+          <Property Name="OffProdHashed" Type="nvarchar" MaxLength="100" />
+          <Property Name="OffEndTime" Type="datetime" />
+          <Property Name="OffDesc" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="OffQuantity" Type="int" Nullable="false" />
+          <Property Name="OffSold" Type="int" />
+          <Property Name="OffSecHashed" Type="nvarchar" MaxLength="100" />
+        </EntityType>
+        <EntityType Name="tbl_Products">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Name" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="BriefSpecs" Type="nvarchar" MaxLength="400" Nullable="false" />
+          <Property Name="MainImage" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="Description" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="Specs" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="fkSubCat" Type="int" Nullable="false" />
+          <Property Name="Price" Type="int" Nullable="false" />
+          <Property Name="Brand" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="Color" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="ProdHashedID" Type="nvarchar" MaxLength="100" />
+          <Property Name="UniqCode" Type="int" />
+          <Property Name="SeenNumber" Type="int" />
+          <Property Name="Quantity" Type="int" Nullable="false" />
+          <Property Name="Sold" Type="int" />
+        </EntityType>
+        <EntityType Name="tbl_Purchase">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="fkUserID" Type="int" Nullable="false" />
+          <Property Name="PurchaseList" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="PurchaseDate" Type="datetime" Nullable="false" />
+          <Property Name="trackingID" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="transID" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="FactorNum" Type="int" Nullable="false" />
+          <Property Name="status" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="CardNumber" Type="nvarchar" MaxLength="20" />
+          <Property Name="ProductsList" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="PayPrice" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tbl_SubCategory">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="subCategories" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="fkCategory" Type="int" Nullable="false" />
+          <Property Name="imgpath" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="hashed" Type="nvarchar" MaxLength="100" />
+          <Property Name="UCode" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tbl_Users">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Name" Type="nvarchar" MaxLength="40" />
+          <Property Name="Family" Type="nvarchar" MaxLength="40" />
+          <Property Name="Phone" Type="char" MaxLength="11" Nullable="false" />
+          <Property Name="NCode" Type="char" MaxLength="10" />
+          <Property Name="Location" Type="nvarchar" MaxLength="300" />
+          <Property Name="OTP" Type="int" />
+          <Property Name="PostalCode" Type="char" MaxLength="10" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view '6867_Economy.dbo.View_CategoryLanguage' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="View_CategoryLanguage">
+          <Key>
+            <PropertyRef Name="pkID" />
+            <PropertyRef Name="Categories" />
+            <PropertyRef Name="ImagePath" />
+            <PropertyRef Name="CategCode" />
+            <PropertyRef Name="fklangID" />
+            <PropertyRef Name="lang" />
+            <PropertyRef Name="langName" />
+          </Key>
+          <Property Name="pkID" Type="int" Nullable="false" />
+          <Property Name="Categories" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="ImagePath" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="CategCode" Type="int" Nullable="false" />
+          <Property Name="fklangID" Type="int" Nullable="false" />
+          <Property Name="lang" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="langName" Type="nvarchar" MaxLength="40" Nullable="false" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view '6867_Economy.dbo.View_ComingSoon' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="View_ComingSoon">
+          <Key>
+            <PropertyRef Name="pkID" />
+            <PropertyRef Name="ComingImage" />
+            <PropertyRef Name="ComingDateTime" />
+            <PropertyRef Name="SCode" />
+          </Key>
+          <Property Name="pkID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ComingImage" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="ComingDateTime" Type="datetime" Nullable="false" />
+          <Property Name="SCode" Type="int" Nullable="false" />
+          <Property Name="SDate" Type="nvarchar" MaxLength="10" />
+          <Property Name="STime" Type="varchar" MaxLength="8" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view '6867_Economy.dbo.View_Discount' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="View_Discount">
+          <Key>
+            <PropertyRef Name="Name" />
+            <PropertyRef Name="shortSpecs" />
+            <PropertyRef Name="ProductImage" />
+            <PropertyRef Name="AllSpecs" />
+            <PropertyRef Name="fkEvent" />
+            <PropertyRef Name="MainPrice" />
+            <PropertyRef Name="LowerPrice" />
+            <PropertyRef Name="ProdBrand" />
+            <PropertyRef Name="ProdColor" />
+            <PropertyRef Name="EndDateTime" />
+            <PropertyRef Name="ProdDesc" />
+            <PropertyRef Name="DiscQuantity" />
+            <PropertyRef Name="DiscountpkID" />
+            <PropertyRef Name="fkSubCategory" />
+            <PropertyRef Name="subCategories" />
+            <PropertyRef Name="fkCategory" />
+            <PropertyRef Name="UCode" />
+            <PropertyRef Name="Categories" />
+            <PropertyRef Name="CategCode" />
+            <PropertyRef Name="ImagePath" />
+          </Key>
+          <Property Name="Titlee" Type="nvarchar" MaxLength="100" />
+          <Property Name="Imagee" Type="nvarchar(max)" />
+          <Property Name="subTitle" Type="nvarchar" MaxLength="100" />
+          <Property Name="Announcement" Type="nvarchar" MaxLength="100" />
+          <Property Name="EHashed" Type="nvarchar" MaxLength="100" />
+          <Property Name="Name" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="shortSpecs" Type="nvarchar" MaxLength="400" Nullable="false" />
+          <Property Name="ProductImage" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="AllSpecs" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="fkEvent" Type="int" Nullable="false" />
+          <Property Name="MainPrice" Type="int" Nullable="false" />
+          <Property Name="LowerPrice" Type="int" Nullable="false" />
+          <Property Name="ProdBrand" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="ProdColor" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="ProdUniCode" Type="int" />
+          <Property Name="discHashed" Type="nvarchar" MaxLength="100" />
+          <Property Name="EndDateTime" Type="datetime" Nullable="false" />
+          <Property Name="ProdDesc" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="DiscQuantity" Type="int" Nullable="false" />
+          <Property Name="DiscountSold" Type="int" />
+          <Property Name="DiscountpkID" Type="int" Nullable="false" />
+          <Property Name="fkSubCategory" Type="int" Nullable="false" />
+          <Property Name="subCategories" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="fkCategory" Type="int" Nullable="false" />
+          <Property Name="hashed" Type="nvarchar" MaxLength="100" />
+          <Property Name="UCode" Type="int" Nullable="false" />
+          <Property Name="PDate" Type="nvarchar" MaxLength="10" />
+          <Property Name="PTime" Type="varchar" MaxLength="8" />
+          <Property Name="Categories" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="CategCode" Type="int" Nullable="false" />
+          <Property Name="ImagePath" Type="nvarchar(max)" Nullable="false" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view '6867_Economy.dbo.View_OffProd' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="View_OffProd">
+          <Key>
+            <PropertyRef Name="OffName" />
+            <PropertyRef Name="OffShortSpec" />
+            <PropertyRef Name="OffProdImage" />
+            <PropertyRef Name="OffAllSpec" />
+            <PropertyRef Name="OffFKSubCateg" />
+            <PropertyRef Name="OffMainPrice" />
+            <PropertyRef Name="OffLowerPrice" />
+            <PropertyRef Name="OffProdBrand" />
+            <PropertyRef Name="OffProdColor" />
+            <PropertyRef Name="OffDesc" />
+            <PropertyRef Name="OffQuantity" />
+            <PropertyRef Name="OffpkID" />
+          </Key>
+          <Property Name="Categories" Type="nvarchar" MaxLength="40" />
+          <Property Name="ImagePath" Type="nvarchar(max)" />
+          <Property Name="subCategories" Type="nvarchar" MaxLength="40" />
+          <Property Name="fkCategory" Type="int" />
+          <Property Name="imgpath" Type="nvarchar(max)" />
+          <Property Name="hashed" Type="nvarchar" MaxLength="100" />
+          <Property Name="OffName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="OffShortSpec" Type="nvarchar" MaxLength="400" Nullable="false" />
+          <Property Name="OffProdImage" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="OffAllSpec" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="OffFKSubCateg" Type="int" Nullable="false" />
+          <Property Name="OffMainPrice" Type="int" Nullable="false" />
+          <Property Name="OffLowerPrice" Type="int" Nullable="false" />
+          <Property Name="OffProdBrand" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="OffProdColor" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="OffProdCode" Type="int" />
+          <Property Name="OffProdHashed" Type="nvarchar" MaxLength="100" />
+          <Property Name="OffEndTime" Type="datetime" />
+          <Property Name="OffDesc" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="OffQuantity" Type="int" Nullable="false" />
+          <Property Name="OffSold" Type="int" />
+          <Property Name="OffpkID" Type="int" Nullable="false" />
+          <Property Name="OffSecHashed" Type="nvarchar" MaxLength="100" />
+          <Property Name="OffDate" Type="nvarchar" MaxLength="10" />
+          <Property Name="OffTime" Type="varchar" MaxLength="8" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view '6867_Economy.dbo.View_Prod' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="View_Prod">
+          <Key>
+            <PropertyRef Name="Name" />
+            <PropertyRef Name="BriefSpecs" />
+            <PropertyRef Name="MainImage" />
+            <PropertyRef Name="Description" />
+            <PropertyRef Name="Specs" />
+            <PropertyRef Name="fkSubCat" />
+            <PropertyRef Name="Price" />
+            <PropertyRef Name="Brand" />
+            <PropertyRef Name="Color" />
+            <PropertyRef Name="Quantity" />
+            <PropertyRef Name="ProductpkID" />
+          </Key>
+          <Property Name="Categories" Type="nvarchar" MaxLength="40" />
+          <Property Name="ImagePath" Type="nvarchar(max)" />
+          <Property Name="subCategories" Type="nvarchar" MaxLength="40" />
+          <Property Name="fkCategory" Type="int" />
+          <Property Name="imgpath" Type="nvarchar(max)" />
+          <Property Name="hashed" Type="nvarchar" MaxLength="100" />
+          <Property Name="Name" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="BriefSpecs" Type="nvarchar" MaxLength="400" Nullable="false" />
+          <Property Name="MainImage" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="Description" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="Specs" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="fkSubCat" Type="int" Nullable="false" />
+          <Property Name="Price" Type="int" Nullable="false" />
+          <Property Name="Brand" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="Color" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="ProdHashedID" Type="nvarchar" MaxLength="100" />
+          <Property Name="UniqCode" Type="int" />
+          <Property Name="SeenNumber" Type="int" />
+          <Property Name="Quantity" Type="int" Nullable="false" />
+          <Property Name="Sold" Type="int" />
+          <Property Name="ProductpkID" Type="int" Nullable="false" />
+          <Property Name="UCode" Type="int" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view '6867_Economy.dbo.View_Purchase' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="View_Purchase">
+          <Key>
+            <PropertyRef Name="Phone" />
+            <PropertyRef Name="PurchasepkID" />
+            <PropertyRef Name="fkUserID" />
+            <PropertyRef Name="PurchaseList" />
+            <PropertyRef Name="PurchaseDate" />
+            <PropertyRef Name="trackingID" />
+            <PropertyRef Name="transID" />
+            <PropertyRef Name="FactorNum" />
+            <PropertyRef Name="status" />
+            <PropertyRef Name="ProductsList" />
+            <PropertyRef Name="PayPrice" />
+          </Key>
+          <Property Name="Name" Type="nvarchar" MaxLength="40" />
+          <Property Name="Family" Type="nvarchar" MaxLength="40" />
+          <Property Name="Phone" Type="char" MaxLength="11" Nullable="false" />
+          <Property Name="NCode" Type="char" MaxLength="10" />
+          <Property Name="Location" Type="nvarchar" MaxLength="300" />
+          <Property Name="PostalCode" Type="char" MaxLength="10" />
+          <Property Name="PurchasepkID" Type="int" Nullable="false" />
+          <Property Name="fkUserID" Type="int" Nullable="false" />
+          <Property Name="PurchaseList" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="PurchaseDate" Type="datetime" Nullable="false" />
+          <Property Name="trackingID" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="transID" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="FactorNum" Type="int" Nullable="false" />
+          <Property Name="status" Type="nvarchar" MaxLength="40" Nullable="false" />
+          <Property Name="CardNumber" Type="nvarchar" MaxLength="20" />
+          <Property Name="ProductsList" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="PayPrice" Type="int" Nullable="false" />
+          <Property Name="BuyDate" Type="nvarchar" MaxLength="10" />
+          <Property Name="BuyTime" Type="varchar" MaxLength="8" />
+        </EntityType>
+        <Association Name="FK_tbl_Categories_tbl_Language">
+          <End Role="tbl_Language" Type="Self.tbl_Language" Multiplicity="1" />
+          <End Role="tbl_Categories" Type="Self.tbl_Categories" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_Language">
+              <PropertyRef Name="pkID" />
+            </Principal>
+            <Dependent Role="tbl_Categories">
+              <PropertyRef Name="fklangID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tbl_Discount_tbl_Events">
+          <End Role="tbl_Events" Type="Self.tbl_Events" Multiplicity="1" />
+          <End Role="tbl_Discount" Type="Self.tbl_Discount" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_Events">
+              <PropertyRef Name="pkID" />
+            </Principal>
+            <Dependent Role="tbl_Discount">
+              <PropertyRef Name="fkEvent" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tbl_Discount_tbl_SubCategory">
+          <End Role="tbl_SubCategory" Type="Self.tbl_SubCategory" Multiplicity="1" />
+          <End Role="tbl_Discount" Type="Self.tbl_Discount" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_SubCategory">
+              <PropertyRef Name="pkID" />
+            </Principal>
+            <Dependent Role="tbl_Discount">
+              <PropertyRef Name="fkSubCategory" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tbl_OffProducts_tbl_SubCategory">
+          <End Role="tbl_SubCategory" Type="Self.tbl_SubCategory" Multiplicity="1" />
+          <End Role="tbl_OffProducts" Type="Self.tbl_OffProducts" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_SubCategory">
+              <PropertyRef Name="pkID" />
+            </Principal>
+            <Dependent Role="tbl_OffProducts">
+              <PropertyRef Name="OffFKSubCateg" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tbl_Products_tbl_SubCategory1">
+          <End Role="tbl_SubCategory" Type="Self.tbl_SubCategory" Multiplicity="1" />
+          <End Role="tbl_Products" Type="Self.tbl_Products" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_SubCategory">
+              <PropertyRef Name="pkID" />
+            </Principal>
+            <Dependent Role="tbl_Products">
+              <PropertyRef Name="fkSubCat" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tbl_Purchase_tbl_Users">
+          <End Role="tbl_Users" Type="Self.tbl_Users" Multiplicity="1" />
+          <End Role="tbl_Purchase" Type="Self.tbl_Purchase" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_Users">
+              <PropertyRef Name="pkID" />
+            </Principal>
+            <Dependent Role="tbl_Purchase">
+              <PropertyRef Name="fkUserID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tbl_SubCategory_tbl_Categories">
+          <End Role="tbl_Categories" Type="Self.tbl_Categories" Multiplicity="1" />
+          <End Role="tbl_SubCategory" Type="Self.tbl_SubCategory" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_Categories">
+              <PropertyRef Name="pkID" />
+            </Principal>
+            <Dependent Role="tbl_SubCategory">
+              <PropertyRef Name="fkCategory" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="EconomyModelStoreContainer">
+          <EntitySet Name="altertable" EntityType="Self.altertable" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_Admin" EntityType="Self.tbl_Admin" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_Categories" EntityType="Self.tbl_Categories" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_ComingSoon" EntityType="Self.tbl_ComingSoon" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_Discount" EntityType="Self.tbl_Discount" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_Events" EntityType="Self.tbl_Events" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_Language" EntityType="Self.tbl_Language" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_OffProducts" EntityType="Self.tbl_OffProducts" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_Products" EntityType="Self.tbl_Products" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_Purchase" EntityType="Self.tbl_Purchase" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_SubCategory" EntityType="Self.tbl_SubCategory" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_Users" EntityType="Self.tbl_Users" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="View_CategoryLanguage" EntityType="Self.View_CategoryLanguage" store:Type="Views" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [View_CategoryLanguage].[pkID] AS [pkID], 
+    [View_CategoryLanguage].[Categories] AS [Categories], 
+    [View_CategoryLanguage].[ImagePath] AS [ImagePath], 
+    [View_CategoryLanguage].[CategCode] AS [CategCode], 
+    [View_CategoryLanguage].[fklangID] AS [fklangID], 
+    [View_CategoryLanguage].[lang] AS [lang], 
+    [View_CategoryLanguage].[langName] AS [langName]
+    FROM [dbo].[View_CategoryLanguage] AS [View_CategoryLanguage]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="View_ComingSoon" EntityType="Self.View_ComingSoon" store:Type="Views" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [View_ComingSoon].[pkID] AS [pkID], 
+    [View_ComingSoon].[ComingImage] AS [ComingImage], 
+    [View_ComingSoon].[ComingDateTime] AS [ComingDateTime], 
+    [View_ComingSoon].[SCode] AS [SCode], 
+    [View_ComingSoon].[SDate] AS [SDate], 
+    [View_ComingSoon].[STime] AS [STime]
+    FROM [dbo].[View_ComingSoon] AS [View_ComingSoon]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="View_Discount" EntityType="Self.View_Discount" store:Type="Views" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [View_Discount].[Titlee] AS [Titlee], 
+    [View_Discount].[Imagee] AS [Imagee], 
+    [View_Discount].[subTitle] AS [subTitle], 
+    [View_Discount].[Announcement] AS [Announcement], 
+    [View_Discount].[EHashed] AS [EHashed], 
+    [View_Discount].[Name] AS [Name], 
+    [View_Discount].[shortSpecs] AS [shortSpecs], 
+    [View_Discount].[ProductImage] AS [ProductImage], 
+    [View_Discount].[AllSpecs] AS [AllSpecs], 
+    [View_Discount].[fkEvent] AS [fkEvent], 
+    [View_Discount].[MainPrice] AS [MainPrice], 
+    [View_Discount].[LowerPrice] AS [LowerPrice], 
+    [View_Discount].[ProdBrand] AS [ProdBrand], 
+    [View_Discount].[ProdColor] AS [ProdColor], 
+    [View_Discount].[ProdUniCode] AS [ProdUniCode], 
+    [View_Discount].[discHashed] AS [discHashed], 
+    [View_Discount].[EndDateTime] AS [EndDateTime], 
+    [View_Discount].[ProdDesc] AS [ProdDesc], 
+    [View_Discount].[DiscQuantity] AS [DiscQuantity], 
+    [View_Discount].[DiscountSold] AS [DiscountSold], 
+    [View_Discount].[DiscountpkID] AS [DiscountpkID], 
+    [View_Discount].[fkSubCategory] AS [fkSubCategory], 
+    [View_Discount].[subCategories] AS [subCategories], 
+    [View_Discount].[fkCategory] AS [fkCategory], 
+    [View_Discount].[hashed] AS [hashed], 
+    [View_Discount].[UCode] AS [UCode], 
+    [View_Discount].[PDate] AS [PDate], 
+    [View_Discount].[PTime] AS [PTime], 
+    [View_Discount].[Categories] AS [Categories], 
+    [View_Discount].[CategCode] AS [CategCode], 
+    [View_Discount].[ImagePath] AS [ImagePath]
+    FROM [dbo].[View_Discount] AS [View_Discount]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="View_OffProd" EntityType="Self.View_OffProd" store:Type="Views" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [View_OffProd].[Categories] AS [Categories], 
+    [View_OffProd].[ImagePath] AS [ImagePath], 
+    [View_OffProd].[subCategories] AS [subCategories], 
+    [View_OffProd].[fkCategory] AS [fkCategory], 
+    [View_OffProd].[imgpath] AS [imgpath], 
+    [View_OffProd].[hashed] AS [hashed], 
+    [View_OffProd].[OffName] AS [OffName], 
+    [View_OffProd].[OffShortSpec] AS [OffShortSpec], 
+    [View_OffProd].[OffProdImage] AS [OffProdImage], 
+    [View_OffProd].[OffAllSpec] AS [OffAllSpec], 
+    [View_OffProd].[OffFKSubCateg] AS [OffFKSubCateg], 
+    [View_OffProd].[OffMainPrice] AS [OffMainPrice], 
+    [View_OffProd].[OffLowerPrice] AS [OffLowerPrice], 
+    [View_OffProd].[OffProdBrand] AS [OffProdBrand], 
+    [View_OffProd].[OffProdColor] AS [OffProdColor], 
+    [View_OffProd].[OffProdCode] AS [OffProdCode], 
+    [View_OffProd].[OffProdHashed] AS [OffProdHashed], 
+    [View_OffProd].[OffEndTime] AS [OffEndTime], 
+    [View_OffProd].[OffDesc] AS [OffDesc], 
+    [View_OffProd].[OffQuantity] AS [OffQuantity], 
+    [View_OffProd].[OffSold] AS [OffSold], 
+    [View_OffProd].[OffpkID] AS [OffpkID], 
+    [View_OffProd].[OffSecHashed] AS [OffSecHashed], 
+    [View_OffProd].[OffDate] AS [OffDate], 
+    [View_OffProd].[OffTime] AS [OffTime]
+    FROM [dbo].[View_OffProd] AS [View_OffProd]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="View_Prod" EntityType="Self.View_Prod" store:Type="Views" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [View_Prod].[Categories] AS [Categories], 
+    [View_Prod].[ImagePath] AS [ImagePath], 
+    [View_Prod].[subCategories] AS [subCategories], 
+    [View_Prod].[fkCategory] AS [fkCategory], 
+    [View_Prod].[imgpath] AS [imgpath], 
+    [View_Prod].[hashed] AS [hashed], 
+    [View_Prod].[Name] AS [Name], 
+    [View_Prod].[BriefSpecs] AS [BriefSpecs], 
+    [View_Prod].[MainImage] AS [MainImage], 
+    [View_Prod].[Description] AS [Description], 
+    [View_Prod].[Specs] AS [Specs], 
+    [View_Prod].[fkSubCat] AS [fkSubCat], 
+    [View_Prod].[Price] AS [Price], 
+    [View_Prod].[Brand] AS [Brand], 
+    [View_Prod].[Color] AS [Color], 
+    [View_Prod].[ProdHashedID] AS [ProdHashedID], 
+    [View_Prod].[UniqCode] AS [UniqCode], 
+    [View_Prod].[SeenNumber] AS [SeenNumber], 
+    [View_Prod].[Quantity] AS [Quantity], 
+    [View_Prod].[Sold] AS [Sold], 
+    [View_Prod].[ProductpkID] AS [ProductpkID], 
+    [View_Prod].[UCode] AS [UCode]
+    FROM [dbo].[View_Prod] AS [View_Prod]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="View_Purchase" EntityType="Self.View_Purchase" store:Type="Views" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [View_Purchase].[Name] AS [Name], 
+    [View_Purchase].[Family] AS [Family], 
+    [View_Purchase].[Phone] AS [Phone], 
+    [View_Purchase].[NCode] AS [NCode], 
+    [View_Purchase].[Location] AS [Location], 
+    [View_Purchase].[PostalCode] AS [PostalCode], 
+    [View_Purchase].[PurchasepkID] AS [PurchasepkID], 
+    [View_Purchase].[fkUserID] AS [fkUserID], 
+    [View_Purchase].[PurchaseList] AS [PurchaseList], 
+    [View_Purchase].[PurchaseDate] AS [PurchaseDate], 
+    [View_Purchase].[trackingID] AS [trackingID], 
+    [View_Purchase].[transID] AS [transID], 
+    [View_Purchase].[FactorNum] AS [FactorNum], 
+    [View_Purchase].[status] AS [status], 
+    [View_Purchase].[CardNumber] AS [CardNumber], 
+    [View_Purchase].[ProductsList] AS [ProductsList], 
+    [View_Purchase].[PayPrice] AS [PayPrice], 
+    [View_Purchase].[BuyDate] AS [BuyDate], 
+    [View_Purchase].[BuyTime] AS [BuyTime]
+    FROM [dbo].[View_Purchase] AS [View_Purchase]</DefiningQuery>
+          </EntitySet>
+          <AssociationSet Name="FK_tbl_Categories_tbl_Language" Association="Self.FK_tbl_Categories_tbl_Language">
+            <End Role="tbl_Language" EntitySet="tbl_Language" />
+            <End Role="tbl_Categories" EntitySet="tbl_Categories" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tbl_Discount_tbl_Events" Association="Self.FK_tbl_Discount_tbl_Events">
+            <End Role="tbl_Events" EntitySet="tbl_Events" />
+            <End Role="tbl_Discount" EntitySet="tbl_Discount" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tbl_Discount_tbl_SubCategory" Association="Self.FK_tbl_Discount_tbl_SubCategory">
+            <End Role="tbl_SubCategory" EntitySet="tbl_SubCategory" />
+            <End Role="tbl_Discount" EntitySet="tbl_Discount" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tbl_OffProducts_tbl_SubCategory" Association="Self.FK_tbl_OffProducts_tbl_SubCategory">
+            <End Role="tbl_SubCategory" EntitySet="tbl_SubCategory" />
+            <End Role="tbl_OffProducts" EntitySet="tbl_OffProducts" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tbl_Products_tbl_SubCategory1" Association="Self.FK_tbl_Products_tbl_SubCategory1">
+            <End Role="tbl_SubCategory" EntitySet="tbl_SubCategory" />
+            <End Role="tbl_Products" EntitySet="tbl_Products" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tbl_Purchase_tbl_Users" Association="Self.FK_tbl_Purchase_tbl_Users">
+            <End Role="tbl_Users" EntitySet="tbl_Users" />
+            <End Role="tbl_Purchase" EntitySet="tbl_Purchase" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tbl_SubCategory_tbl_Categories" Association="Self.FK_tbl_SubCategory_tbl_Categories">
+            <End Role="tbl_Categories" EntitySet="tbl_Categories" />
+            <End Role="tbl_SubCategory" EntitySet="tbl_SubCategory" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="EconomyModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="altertable">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Name" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Family" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="fkperson" Type="Int32" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tbl_Admin">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Name" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Family" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Password" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Username" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tbl_Categories">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Categories" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ImagePath" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="CategCode" Type="Int32" Nullable="false" />
+          <Property Name="fklangID" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="tbl_Language" Relationship="Self.FK_tbl_Categories_tbl_Language" FromRole="tbl_Categories" ToRole="tbl_Language" />
+          <NavigationProperty Name="tbl_SubCategory" Relationship="Self.FK_tbl_SubCategory_tbl_Categories" FromRole="tbl_Categories" ToRole="tbl_SubCategory" />
+        </EntityType>
+        <EntityType Name="tbl_ComingSoon">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ComingImage" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ComingDateTime" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="SCode" Type="Int32" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tbl_Discount">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Name" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="shortSpecs" Type="String" MaxLength="400" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ProductImage" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="AllSpecs" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="fkEvent" Type="Int32" Nullable="false" />
+          <Property Name="MainPrice" Type="Int32" Nullable="false" />
+          <Property Name="LowerPrice" Type="Int32" Nullable="false" />
+          <Property Name="ProdBrand" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ProdColor" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ProdUniCode" Type="Int32" />
+          <Property Name="discHashed" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="EndDateTime" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="ProdDesc" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="DiscQuantity" Type="Int32" Nullable="false" />
+          <Property Name="DiscountSold" Type="Int32" />
+          <Property Name="fkSubCategory" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="tbl_Events" Relationship="Self.FK_tbl_Discount_tbl_Events" FromRole="tbl_Discount" ToRole="tbl_Events" />
+          <NavigationProperty Name="tbl_SubCategory" Relationship="Self.FK_tbl_Discount_tbl_SubCategory" FromRole="tbl_Discount" ToRole="tbl_SubCategory" />
+        </EntityType>
+        <EntityType Name="tbl_Events">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Titlee" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Imagee" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="subTitle" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Announcement" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="EHashed" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ECode" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="tbl_Discount" Relationship="Self.FK_tbl_Discount_tbl_Events" FromRole="tbl_Events" ToRole="tbl_Discount" />
+        </EntityType>
+        <EntityType Name="tbl_Language">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="lang" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="langName" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="tbl_Categories" Relationship="Self.FK_tbl_Categories_tbl_Language" FromRole="tbl_Language" ToRole="tbl_Categories" />
+        </EntityType>
+        <EntityType Name="tbl_OffProducts">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="OffName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OffShortSpec" Type="String" MaxLength="400" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OffProdImage" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OffAllSpec" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OffFKSubCateg" Type="Int32" Nullable="false" />
+          <Property Name="OffMainPrice" Type="Int32" Nullable="false" />
+          <Property Name="OffLowerPrice" Type="Int32" Nullable="false" />
+          <Property Name="OffProdBrand" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OffProdColor" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OffProdCode" Type="Int32" />
+          <Property Name="OffProdHashed" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="OffEndTime" Type="DateTime" Precision="3" />
+          <Property Name="OffDesc" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OffQuantity" Type="Int32" Nullable="false" />
+          <Property Name="OffSold" Type="Int32" />
+          <Property Name="OffSecHashed" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="tbl_SubCategory" Relationship="Self.FK_tbl_OffProducts_tbl_SubCategory" FromRole="tbl_OffProducts" ToRole="tbl_SubCategory" />
+        </EntityType>
+        <EntityType Name="tbl_Products">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Name" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="BriefSpecs" Type="String" MaxLength="400" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="MainImage" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Description" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Specs" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="fkSubCat" Type="Int32" Nullable="false" />
+          <Property Name="Price" Type="Int32" Nullable="false" />
+          <Property Name="Brand" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Color" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ProdHashedID" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="UniqCode" Type="Int32" />
+          <Property Name="SeenNumber" Type="Int32" />
+          <Property Name="Quantity" Type="Int32" Nullable="false" />
+          <Property Name="Sold" Type="Int32" />
+          <NavigationProperty Name="tbl_SubCategory" Relationship="Self.FK_tbl_Products_tbl_SubCategory1" FromRole="tbl_Products" ToRole="tbl_SubCategory" />
+        </EntityType>
+        <EntityType Name="tbl_Purchase">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="fkUserID" Type="Int32" Nullable="false" />
+          <Property Name="PurchaseList" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="PurchaseDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="trackingID" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="transID" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="FactorNum" Type="Int32" Nullable="false" />
+          <Property Name="status" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="CardNumber" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="ProductsList" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="PayPrice" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="tbl_Users" Relationship="Self.FK_tbl_Purchase_tbl_Users" FromRole="tbl_Purchase" ToRole="tbl_Users" />
+        </EntityType>
+        <EntityType Name="tbl_SubCategory">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="subCategories" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="fkCategory" Type="Int32" Nullable="false" />
+          <Property Name="imgpath" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="hashed" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="UCode" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="tbl_Categories" Relationship="Self.FK_tbl_SubCategory_tbl_Categories" FromRole="tbl_SubCategory" ToRole="tbl_Categories" />
+          <NavigationProperty Name="tbl_Discount" Relationship="Self.FK_tbl_Discount_tbl_SubCategory" FromRole="tbl_SubCategory" ToRole="tbl_Discount" />
+          <NavigationProperty Name="tbl_OffProducts" Relationship="Self.FK_tbl_OffProducts_tbl_SubCategory" FromRole="tbl_SubCategory" ToRole="tbl_OffProducts" />
+          <NavigationProperty Name="tbl_Products" Relationship="Self.FK_tbl_Products_tbl_SubCategory1" FromRole="tbl_SubCategory" ToRole="tbl_Products" />
+        </EntityType>
+        <EntityType Name="tbl_Users">
+          <Key>
+            <PropertyRef Name="pkID" />
+          </Key>
+          <Property Name="pkID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Name" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="Family" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="Phone" Type="String" MaxLength="11" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="NCode" Type="String" MaxLength="10" FixedLength="true" Unicode="false" />
+          <Property Name="Location" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="OTP" Type="Int32" />
+          <Property Name="PostalCode" Type="String" MaxLength="10" FixedLength="true" Unicode="false" />
+          <NavigationProperty Name="tbl_Purchase" Relationship="Self.FK_tbl_Purchase_tbl_Users" FromRole="tbl_Users" ToRole="tbl_Purchase" />
+        </EntityType>
+        <EntityType Name="View_CategoryLanguage">
+          <Key>
+            <PropertyRef Name="pkID" />
+            <PropertyRef Name="Categories" />
+            <PropertyRef Name="ImagePath" />
+            <PropertyRef Name="CategCode" />
+            <PropertyRef Name="fklangID" />
+            <PropertyRef Name="lang" />
+            <PropertyRef Name="langName" />
+          </Key>
+          <Property Name="pkID" Type="Int32" Nullable="false" />
+          <Property Name="Categories" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ImagePath" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="CategCode" Type="Int32" Nullable="false" />
+          <Property Name="fklangID" Type="Int32" Nullable="false" />
+          <Property Name="lang" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="langName" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+        </EntityType>
+        <EntityType Name="View_ComingSoon">
+          <Key>
+            <PropertyRef Name="pkID" />
+            <PropertyRef Name="ComingImage" />
+            <PropertyRef Name="ComingDateTime" />
+            <PropertyRef Name="SCode" />
+          </Key>
+          <Property Name="pkID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ComingImage" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ComingDateTime" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="SCode" Type="Int32" Nullable="false" />
+          <Property Name="SDate" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="STime" Type="String" MaxLength="8" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <EntityType Name="View_Discount">
+          <Key>
+            <PropertyRef Name="Name" />
+            <PropertyRef Name="shortSpecs" />
+            <PropertyRef Name="ProductImage" />
+            <PropertyRef Name="AllSpecs" />
+            <PropertyRef Name="fkEvent" />
+            <PropertyRef Name="MainPrice" />
+            <PropertyRef Name="LowerPrice" />
+            <PropertyRef Name="ProdBrand" />
+            <PropertyRef Name="ProdColor" />
+            <PropertyRef Name="EndDateTime" />
+            <PropertyRef Name="ProdDesc" />
+            <PropertyRef Name="DiscQuantity" />
+            <PropertyRef Name="DiscountpkID" />
+            <PropertyRef Name="fkSubCategory" />
+            <PropertyRef Name="subCategories" />
+            <PropertyRef Name="fkCategory" />
+            <PropertyRef Name="UCode" />
+            <PropertyRef Name="Categories" />
+            <PropertyRef Name="CategCode" />
+            <PropertyRef Name="ImagePath" />
+          </Key>
+          <Property Name="Titlee" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Imagee" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="subTitle" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Announcement" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="EHashed" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Name" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="shortSpecs" Type="String" MaxLength="400" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ProductImage" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="AllSpecs" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="fkEvent" Type="Int32" Nullable="false" />
+          <Property Name="MainPrice" Type="Int32" Nullable="false" />
+          <Property Name="LowerPrice" Type="Int32" Nullable="false" />
+          <Property Name="ProdBrand" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ProdColor" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ProdUniCode" Type="Int32" />
+          <Property Name="discHashed" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="EndDateTime" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="ProdDesc" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="DiscQuantity" Type="Int32" Nullable="false" />
+          <Property Name="DiscountSold" Type="Int32" />
+          <Property Name="DiscountpkID" Type="Int32" Nullable="false" />
+          <Property Name="fkSubCategory" Type="Int32" Nullable="false" />
+          <Property Name="subCategories" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="fkCategory" Type="Int32" Nullable="false" />
+          <Property Name="hashed" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="UCode" Type="Int32" Nullable="false" />
+          <Property Name="PDate" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="PTime" Type="String" MaxLength="8" FixedLength="false" Unicode="false" />
+          <Property Name="Categories" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="CategCode" Type="Int32" Nullable="false" />
+          <Property Name="ImagePath" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+        </EntityType>
+        <EntityType Name="View_OffProd">
+          <Key>
+            <PropertyRef Name="OffName" />
+            <PropertyRef Name="OffShortSpec" />
+            <PropertyRef Name="OffProdImage" />
+            <PropertyRef Name="OffAllSpec" />
+            <PropertyRef Name="OffFKSubCateg" />
+            <PropertyRef Name="OffMainPrice" />
+            <PropertyRef Name="OffLowerPrice" />
+            <PropertyRef Name="OffProdBrand" />
+            <PropertyRef Name="OffProdColor" />
+            <PropertyRef Name="OffDesc" />
+            <PropertyRef Name="OffQuantity" />
+            <PropertyRef Name="OffpkID" />
+          </Key>
+          <Property Name="Categories" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="ImagePath" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="subCategories" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="fkCategory" Type="Int32" />
+          <Property Name="imgpath" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="hashed" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="OffName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OffShortSpec" Type="String" MaxLength="400" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OffProdImage" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OffAllSpec" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OffFKSubCateg" Type="Int32" Nullable="false" />
+          <Property Name="OffMainPrice" Type="Int32" Nullable="false" />
+          <Property Name="OffLowerPrice" Type="Int32" Nullable="false" />
+          <Property Name="OffProdBrand" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OffProdColor" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OffProdCode" Type="Int32" />
+          <Property Name="OffProdHashed" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="OffEndTime" Type="DateTime" Precision="3" />
+          <Property Name="OffDesc" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="OffQuantity" Type="Int32" Nullable="false" />
+          <Property Name="OffSold" Type="Int32" />
+          <Property Name="OffpkID" Type="Int32" Nullable="false" />
+          <Property Name="OffSecHashed" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="OffDate" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="OffTime" Type="String" MaxLength="8" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <EntityType Name="View_Prod">
+          <Key>
+            <PropertyRef Name="Name" />
+            <PropertyRef Name="BriefSpecs" />
+            <PropertyRef Name="MainImage" />
+            <PropertyRef Name="Description" />
+            <PropertyRef Name="Specs" />
+            <PropertyRef Name="fkSubCat" />
+            <PropertyRef Name="Price" />
+            <PropertyRef Name="Brand" />
+            <PropertyRef Name="Color" />
+            <PropertyRef Name="Quantity" />
+            <PropertyRef Name="ProductpkID" />
+          </Key>
+          <Property Name="Categories" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="ImagePath" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="subCategories" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="fkCategory" Type="Int32" />
+          <Property Name="imgpath" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="hashed" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Name" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="BriefSpecs" Type="String" MaxLength="400" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="MainImage" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Description" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Specs" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="fkSubCat" Type="Int32" Nullable="false" />
+          <Property Name="Price" Type="Int32" Nullable="false" />
+          <Property Name="Brand" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Color" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ProdHashedID" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="UniqCode" Type="Int32" />
+          <Property Name="SeenNumber" Type="Int32" />
+          <Property Name="Quantity" Type="Int32" Nullable="false" />
+          <Property Name="Sold" Type="Int32" />
+          <Property Name="ProductpkID" Type="Int32" Nullable="false" />
+          <Property Name="UCode" Type="Int32" />
+        </EntityType>
+        <EntityType Name="View_Purchase">
+          <Key>
+            <PropertyRef Name="Phone" />
+            <PropertyRef Name="PurchasepkID" />
+            <PropertyRef Name="fkUserID" />
+            <PropertyRef Name="PurchaseList" />
+            <PropertyRef Name="PurchaseDate" />
+            <PropertyRef Name="trackingID" />
+            <PropertyRef Name="transID" />
+            <PropertyRef Name="FactorNum" />
+            <PropertyRef Name="status" />
+            <PropertyRef Name="ProductsList" />
+            <PropertyRef Name="PayPrice" />
+          </Key>
+          <Property Name="Name" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="Family" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="Phone" Type="String" MaxLength="11" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="NCode" Type="String" MaxLength="10" FixedLength="true" Unicode="false" />
+          <Property Name="Location" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="PostalCode" Type="String" MaxLength="10" FixedLength="true" Unicode="false" />
+          <Property Name="PurchasepkID" Type="Int32" Nullable="false" />
+          <Property Name="fkUserID" Type="Int32" Nullable="false" />
+          <Property Name="PurchaseList" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="PurchaseDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="trackingID" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="transID" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="FactorNum" Type="Int32" Nullable="false" />
+          <Property Name="status" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="CardNumber" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="ProductsList" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="PayPrice" Type="Int32" Nullable="false" />
+          <Property Name="BuyDate" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="BuyTime" Type="String" MaxLength="8" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <Association Name="FK_tbl_Categories_tbl_Language">
+          <End Role="tbl_Language" Type="Self.tbl_Language" Multiplicity="1" />
+          <End Role="tbl_Categories" Type="Self.tbl_Categories" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_Language">
+              <PropertyRef Name="pkID" />
+            </Principal>
+            <Dependent Role="tbl_Categories">
+              <PropertyRef Name="fklangID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tbl_SubCategory_tbl_Categories">
+          <End Role="tbl_Categories" Type="Self.tbl_Categories" Multiplicity="1" />
+          <End Role="tbl_SubCategory" Type="Self.tbl_SubCategory" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_Categories">
+              <PropertyRef Name="pkID" />
+            </Principal>
+            <Dependent Role="tbl_SubCategory">
+              <PropertyRef Name="fkCategory" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tbl_Discount_tbl_Events">
+          <End Role="tbl_Events" Type="Self.tbl_Events" Multiplicity="1" />
+          <End Role="tbl_Discount" Type="Self.tbl_Discount" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_Events">
+              <PropertyRef Name="pkID" />
+            </Principal>
+            <Dependent Role="tbl_Discount">
+              <PropertyRef Name="fkEvent" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tbl_Discount_tbl_SubCategory">
+          <End Role="tbl_SubCategory" Type="Self.tbl_SubCategory" Multiplicity="1" />
+          <End Role="tbl_Discount" Type="Self.tbl_Discount" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_SubCategory">
+              <PropertyRef Name="pkID" />
+            </Principal>
+            <Dependent Role="tbl_Discount">
+              <PropertyRef Name="fkSubCategory" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tbl_OffProducts_tbl_SubCategory">
+          <End Role="tbl_SubCategory" Type="Self.tbl_SubCategory" Multiplicity="1" />
+          <End Role="tbl_OffProducts" Type="Self.tbl_OffProducts" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_SubCategory">
+              <PropertyRef Name="pkID" />
+            </Principal>
+            <Dependent Role="tbl_OffProducts">
+              <PropertyRef Name="OffFKSubCateg" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tbl_Products_tbl_SubCategory1">
+          <End Role="tbl_SubCategory" Type="Self.tbl_SubCategory" Multiplicity="1" />
+          <End Role="tbl_Products" Type="Self.tbl_Products" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_SubCategory">
+              <PropertyRef Name="pkID" />
+            </Principal>
+            <Dependent Role="tbl_Products">
+              <PropertyRef Name="fkSubCat" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_tbl_Purchase_tbl_Users">
+          <End Role="tbl_Users" Type="Self.tbl_Users" Multiplicity="1" />
+          <End Role="tbl_Purchase" Type="Self.tbl_Purchase" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_Users">
+              <PropertyRef Name="pkID" />
+            </Principal>
+            <Dependent Role="tbl_Purchase">
+              <PropertyRef Name="fkUserID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="Mdata" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="altertables" EntityType="Self.altertable" />
+          <EntitySet Name="tbl_Admin" EntityType="Self.tbl_Admin" />
+          <EntitySet Name="tbl_Categories" EntityType="Self.tbl_Categories" />
+          <EntitySet Name="tbl_ComingSoon" EntityType="Self.tbl_ComingSoon" />
+          <EntitySet Name="tbl_Discount" EntityType="Self.tbl_Discount" />
+          <EntitySet Name="tbl_Events" EntityType="Self.tbl_Events" />
+          <EntitySet Name="tbl_Language" EntityType="Self.tbl_Language" />
+          <EntitySet Name="tbl_OffProducts" EntityType="Self.tbl_OffProducts" />
+          <EntitySet Name="tbl_Products" EntityType="Self.tbl_Products" />
+          <EntitySet Name="tbl_Purchase" EntityType="Self.tbl_Purchase" />
+          <EntitySet Name="tbl_SubCategory" EntityType="Self.tbl_SubCategory" />
+          <EntitySet Name="tbl_Users" EntityType="Self.tbl_Users" />
+          <EntitySet Name="View_CategoryLanguage" EntityType="Self.View_CategoryLanguage" />
+          <EntitySet Name="View_ComingSoon" EntityType="Self.View_ComingSoon" />
+          <EntitySet Name="View_Discount" EntityType="Self.View_Discount" />
+          <EntitySet Name="View_OffProd" EntityType="Self.View_OffProd" />
+          <EntitySet Name="View_Prod" EntityType="Self.View_Prod" />
+          <EntitySet Name="View_Purchase" EntityType="Self.View_Purchase" />
+          <AssociationSet Name="FK_tbl_Categories_tbl_Language" Association="Self.FK_tbl_Categories_tbl_Language">
+            <End Role="tbl_Language" EntitySet="tbl_Language" />
+            <End Role="tbl_Categories" EntitySet="tbl_Categories" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tbl_SubCategory_tbl_Categories" Association="Self.FK_tbl_SubCategory_tbl_Categories">
+            <End Role="tbl_Categories" EntitySet="tbl_Categories" />
+            <End Role="tbl_SubCategory" EntitySet="tbl_SubCategory" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tbl_Discount_tbl_Events" Association="Self.FK_tbl_Discount_tbl_Events">
+            <End Role="tbl_Events" EntitySet="tbl_Events" />
+            <End Role="tbl_Discount" EntitySet="tbl_Discount" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tbl_Discount_tbl_SubCategory" Association="Self.FK_tbl_Discount_tbl_SubCategory">
+            <End Role="tbl_SubCategory" EntitySet="tbl_SubCategory" />
+            <End Role="tbl_Discount" EntitySet="tbl_Discount" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tbl_OffProducts_tbl_SubCategory" Association="Self.FK_tbl_OffProducts_tbl_SubCategory">
+            <End Role="tbl_SubCategory" EntitySet="tbl_SubCategory" />
+            <End Role="tbl_OffProducts" EntitySet="tbl_OffProducts" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tbl_Products_tbl_SubCategory1" Association="Self.FK_tbl_Products_tbl_SubCategory1">
+            <End Role="tbl_SubCategory" EntitySet="tbl_SubCategory" />
+            <End Role="tbl_Products" EntitySet="tbl_Products" />
+          </AssociationSet>
+          <AssociationSet Name="FK_tbl_Purchase_tbl_Users" Association="Self.FK_tbl_Purchase_tbl_Users">
+            <End Role="tbl_Users" EntitySet="tbl_Users" />
+            <End Role="tbl_Purchase" EntitySet="tbl_Purchase" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="EconomyModelStoreContainer" CdmEntityContainer="Mdata">
+          <EntitySetMapping Name="altertables">
+            <EntityTypeMapping TypeName="EconomyModel.altertable">
+              <MappingFragment StoreEntitySet="altertable">
+                <ScalarProperty Name="pkID" ColumnName="pkID" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="Family" ColumnName="Family" />
+                <ScalarProperty Name="fkperson" ColumnName="fkperson" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_Admin">
+            <EntityTypeMapping TypeName="EconomyModel.tbl_Admin">
+              <MappingFragment StoreEntitySet="tbl_Admin">
+                <ScalarProperty Name="pkID" ColumnName="pkID" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="Family" ColumnName="Family" />
+                <ScalarProperty Name="Password" ColumnName="Password" />
+                <ScalarProperty Name="Username" ColumnName="Username" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_Categories">
+            <EntityTypeMapping TypeName="EconomyModel.tbl_Categories">
+              <MappingFragment StoreEntitySet="tbl_Categories">
+                <ScalarProperty Name="pkID" ColumnName="pkID" />
+                <ScalarProperty Name="Categories" ColumnName="Categories" />
+                <ScalarProperty Name="ImagePath" ColumnName="ImagePath" />
+                <ScalarProperty Name="CategCode" ColumnName="CategCode" />
+                <ScalarProperty Name="fklangID" ColumnName="fklangID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_ComingSoon">
+            <EntityTypeMapping TypeName="EconomyModel.tbl_ComingSoon">
+              <MappingFragment StoreEntitySet="tbl_ComingSoon">
+                <ScalarProperty Name="pkID" ColumnName="pkID" />
+                <ScalarProperty Name="ComingImage" ColumnName="ComingImage" />
+                <ScalarProperty Name="ComingDateTime" ColumnName="ComingDateTime" />
+                <ScalarProperty Name="SCode" ColumnName="SCode" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_Discount">
+            <EntityTypeMapping TypeName="EconomyModel.tbl_Discount">
+              <MappingFragment StoreEntitySet="tbl_Discount">
+                <ScalarProperty Name="pkID" ColumnName="pkID" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="shortSpecs" ColumnName="shortSpecs" />
+                <ScalarProperty Name="ProductImage" ColumnName="ProductImage" />
+                <ScalarProperty Name="AllSpecs" ColumnName="AllSpecs" />
+                <ScalarProperty Name="fkEvent" ColumnName="fkEvent" />
+                <ScalarProperty Name="MainPrice" ColumnName="MainPrice" />
+                <ScalarProperty Name="LowerPrice" ColumnName="LowerPrice" />
+                <ScalarProperty Name="ProdBrand" ColumnName="ProdBrand" />
+                <ScalarProperty Name="ProdColor" ColumnName="ProdColor" />
+                <ScalarProperty Name="ProdUniCode" ColumnName="ProdUniCode" />
+                <ScalarProperty Name="discHashed" ColumnName="discHashed" />
+                <ScalarProperty Name="EndDateTime" ColumnName="EndDateTime" />
+                <ScalarProperty Name="ProdDesc" ColumnName="ProdDesc" />
+                <ScalarProperty Name="DiscQuantity" ColumnName="DiscQuantity" />
+                <ScalarProperty Name="DiscountSold" ColumnName="DiscountSold" />
+                <ScalarProperty Name="fkSubCategory" ColumnName="fkSubCategory" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_Events">
+            <EntityTypeMapping TypeName="EconomyModel.tbl_Events">
+              <MappingFragment StoreEntitySet="tbl_Events">
+                <ScalarProperty Name="pkID" ColumnName="pkID" />
+                <ScalarProperty Name="Titlee" ColumnName="Titlee" />
+                <ScalarProperty Name="Imagee" ColumnName="Imagee" />
+                <ScalarProperty Name="subTitle" ColumnName="subTitle" />
+                <ScalarProperty Name="Announcement" ColumnName="Announcement" />
+                <ScalarProperty Name="EHashed" ColumnName="EHashed" />
+                <ScalarProperty Name="ECode" ColumnName="ECode" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_Language">
+            <EntityTypeMapping TypeName="EconomyModel.tbl_Language">
+              <MappingFragment StoreEntitySet="tbl_Language">
+                <ScalarProperty Name="pkID" ColumnName="pkID" />
+                <ScalarProperty Name="lang" ColumnName="lang" />
+                <ScalarProperty Name="langName" ColumnName="langName" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_OffProducts">
+            <EntityTypeMapping TypeName="EconomyModel.tbl_OffProducts">
+              <MappingFragment StoreEntitySet="tbl_OffProducts">
+                <ScalarProperty Name="pkID" ColumnName="pkID" />
+                <ScalarProperty Name="OffName" ColumnName="OffName" />
+                <ScalarProperty Name="OffShortSpec" ColumnName="OffShortSpec" />
+                <ScalarProperty Name="OffProdImage" ColumnName="OffProdImage" />
+                <ScalarProperty Name="OffAllSpec" ColumnName="OffAllSpec" />
+                <ScalarProperty Name="OffFKSubCateg" ColumnName="OffFKSubCateg" />
+                <ScalarProperty Name="OffMainPrice" ColumnName="OffMainPrice" />
+                <ScalarProperty Name="OffLowerPrice" ColumnName="OffLowerPrice" />
+                <ScalarProperty Name="OffProdBrand" ColumnName="OffProdBrand" />
+                <ScalarProperty Name="OffProdColor" ColumnName="OffProdColor" />
+                <ScalarProperty Name="OffProdCode" ColumnName="OffProdCode" />
+                <ScalarProperty Name="OffProdHashed" ColumnName="OffProdHashed" />
+                <ScalarProperty Name="OffEndTime" ColumnName="OffEndTime" />
+                <ScalarProperty Name="OffDesc" ColumnName="OffDesc" />
+                <ScalarProperty Name="OffQuantity" ColumnName="OffQuantity" />
+                <ScalarProperty Name="OffSold" ColumnName="OffSold" />
+                <ScalarProperty Name="OffSecHashed" ColumnName="OffSecHashed" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_Products">
+            <EntityTypeMapping TypeName="EconomyModel.tbl_Products">
+              <MappingFragment StoreEntitySet="tbl_Products">
+                <ScalarProperty Name="pkID" ColumnName="pkID" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="BriefSpecs" ColumnName="BriefSpecs" />
+                <ScalarProperty Name="MainImage" ColumnName="MainImage" />
+                <ScalarProperty Name="Description" ColumnName="Description" />
+                <ScalarProperty Name="Specs" ColumnName="Specs" />
+                <ScalarProperty Name="fkSubCat" ColumnName="fkSubCat" />
+                <ScalarProperty Name="Price" ColumnName="Price" />
+                <ScalarProperty Name="Brand" ColumnName="Brand" />
+                <ScalarProperty Name="Color" ColumnName="Color" />
+                <ScalarProperty Name="ProdHashedID" ColumnName="ProdHashedID" />
+                <ScalarProperty Name="UniqCode" ColumnName="UniqCode" />
+                <ScalarProperty Name="SeenNumber" ColumnName="SeenNumber" />
+                <ScalarProperty Name="Quantity" ColumnName="Quantity" />
+                <ScalarProperty Name="Sold" ColumnName="Sold" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_Purchase">
+            <EntityTypeMapping TypeName="EconomyModel.tbl_Purchase">
+              <MappingFragment StoreEntitySet="tbl_Purchase">
+                <ScalarProperty Name="pkID" ColumnName="pkID" />
+                <ScalarProperty Name="fkUserID" ColumnName="fkUserID" />
+                <ScalarProperty Name="PurchaseList" ColumnName="PurchaseList" />
+                <ScalarProperty Name="PurchaseDate" ColumnName="PurchaseDate" />
+                <ScalarProperty Name="trackingID" ColumnName="trackingID" />
+                <ScalarProperty Name="transID" ColumnName="transID" />
+                <ScalarProperty Name="FactorNum" ColumnName="FactorNum" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="CardNumber" ColumnName="CardNumber" />
+                <ScalarProperty Name="ProductsList" ColumnName="ProductsList" />
+                <ScalarProperty Name="PayPrice" ColumnName="PayPrice" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_SubCategory">
+            <EntityTypeMapping TypeName="EconomyModel.tbl_SubCategory">
+              <MappingFragment StoreEntitySet="tbl_SubCategory">
+                <ScalarProperty Name="pkID" ColumnName="pkID" />
+                <ScalarProperty Name="subCategories" ColumnName="subCategories" />
+                <ScalarProperty Name="fkCategory" ColumnName="fkCategory" />
+                <ScalarProperty Name="imgpath" ColumnName="imgpath" />
+                <ScalarProperty Name="hashed" ColumnName="hashed" />
+                <ScalarProperty Name="UCode" ColumnName="UCode" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_Users">
+            <EntityTypeMapping TypeName="EconomyModel.tbl_Users">
+              <MappingFragment StoreEntitySet="tbl_Users">
+                <ScalarProperty Name="pkID" ColumnName="pkID" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="Family" ColumnName="Family" />
+                <ScalarProperty Name="Phone" ColumnName="Phone" />
+                <ScalarProperty Name="NCode" ColumnName="NCode" />
+                <ScalarProperty Name="Location" ColumnName="Location" />
+                <ScalarProperty Name="OTP" ColumnName="OTP" />
+                <ScalarProperty Name="PostalCode" ColumnName="PostalCode" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="View_CategoryLanguage">
+            <EntityTypeMapping TypeName="EconomyModel.View_CategoryLanguage">
+              <MappingFragment StoreEntitySet="View_CategoryLanguage">
+                <ScalarProperty Name="pkID" ColumnName="pkID" />
+                <ScalarProperty Name="Categories" ColumnName="Categories" />
+                <ScalarProperty Name="ImagePath" ColumnName="ImagePath" />
+                <ScalarProperty Name="CategCode" ColumnName="CategCode" />
+                <ScalarProperty Name="fklangID" ColumnName="fklangID" />
+                <ScalarProperty Name="lang" ColumnName="lang" />
+                <ScalarProperty Name="langName" ColumnName="langName" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="View_ComingSoon">
+            <EntityTypeMapping TypeName="EconomyModel.View_ComingSoon">
+              <MappingFragment StoreEntitySet="View_ComingSoon">
+                <ScalarProperty Name="pkID" ColumnName="pkID" />
+                <ScalarProperty Name="ComingImage" ColumnName="ComingImage" />
+                <ScalarProperty Name="ComingDateTime" ColumnName="ComingDateTime" />
+                <ScalarProperty Name="SCode" ColumnName="SCode" />
+                <ScalarProperty Name="SDate" ColumnName="SDate" />
+                <ScalarProperty Name="STime" ColumnName="STime" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="View_Discount">
+            <EntityTypeMapping TypeName="EconomyModel.View_Discount">
+              <MappingFragment StoreEntitySet="View_Discount">
+                <ScalarProperty Name="Titlee" ColumnName="Titlee" />
+                <ScalarProperty Name="Imagee" ColumnName="Imagee" />
+                <ScalarProperty Name="subTitle" ColumnName="subTitle" />
+                <ScalarProperty Name="Announcement" ColumnName="Announcement" />
+                <ScalarProperty Name="EHashed" ColumnName="EHashed" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="shortSpecs" ColumnName="shortSpecs" />
+                <ScalarProperty Name="ProductImage" ColumnName="ProductImage" />
+                <ScalarProperty Name="AllSpecs" ColumnName="AllSpecs" />
+                <ScalarProperty Name="fkEvent" ColumnName="fkEvent" />
+                <ScalarProperty Name="MainPrice" ColumnName="MainPrice" />
+                <ScalarProperty Name="LowerPrice" ColumnName="LowerPrice" />
+                <ScalarProperty Name="ProdBrand" ColumnName="ProdBrand" />
+                <ScalarProperty Name="ProdColor" ColumnName="ProdColor" />
+                <ScalarProperty Name="ProdUniCode" ColumnName="ProdUniCode" />
+                <ScalarProperty Name="discHashed" ColumnName="discHashed" />
+                <ScalarProperty Name="EndDateTime" ColumnName="EndDateTime" />
+                <ScalarProperty Name="ProdDesc" ColumnName="ProdDesc" />
+                <ScalarProperty Name="DiscQuantity" ColumnName="DiscQuantity" />
+                <ScalarProperty Name="DiscountSold" ColumnName="DiscountSold" />
+                <ScalarProperty Name="DiscountpkID" ColumnName="DiscountpkID" />
+                <ScalarProperty Name="fkSubCategory" ColumnName="fkSubCategory" />
+                <ScalarProperty Name="subCategories" ColumnName="subCategories" />
+                <ScalarProperty Name="fkCategory" ColumnName="fkCategory" />
+                <ScalarProperty Name="hashed" ColumnName="hashed" />
+                <ScalarProperty Name="UCode" ColumnName="UCode" />
+                <ScalarProperty Name="PDate" ColumnName="PDate" />
+                <ScalarProperty Name="PTime" ColumnName="PTime" />
+                <ScalarProperty Name="Categories" ColumnName="Categories" />
+                <ScalarProperty Name="CategCode" ColumnName="CategCode" />
+                <ScalarProperty Name="ImagePath" ColumnName="ImagePath" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="View_OffProd">
+            <EntityTypeMapping TypeName="EconomyModel.View_OffProd">
+              <MappingFragment StoreEntitySet="View_OffProd">
+                <ScalarProperty Name="Categories" ColumnName="Categories" />
+                <ScalarProperty Name="ImagePath" ColumnName="ImagePath" />
+                <ScalarProperty Name="subCategories" ColumnName="subCategories" />
+                <ScalarProperty Name="fkCategory" ColumnName="fkCategory" />
+                <ScalarProperty Name="imgpath" ColumnName="imgpath" />
+                <ScalarProperty Name="hashed" ColumnName="hashed" />
+                <ScalarProperty Name="OffName" ColumnName="OffName" />
+                <ScalarProperty Name="OffShortSpec" ColumnName="OffShortSpec" />
+                <ScalarProperty Name="OffProdImage" ColumnName="OffProdImage" />
+                <ScalarProperty Name="OffAllSpec" ColumnName="OffAllSpec" />
+                <ScalarProperty Name="OffFKSubCateg" ColumnName="OffFKSubCateg" />
+                <ScalarProperty Name="OffMainPrice" ColumnName="OffMainPrice" />
+                <ScalarProperty Name="OffLowerPrice" ColumnName="OffLowerPrice" />
+                <ScalarProperty Name="OffProdBrand" ColumnName="OffProdBrand" />
+                <ScalarProperty Name="OffProdColor" ColumnName="OffProdColor" />
+                <ScalarProperty Name="OffProdCode" ColumnName="OffProdCode" />
+                <ScalarProperty Name="OffProdHashed" ColumnName="OffProdHashed" />
+                <ScalarProperty Name="OffEndTime" ColumnName="OffEndTime" />
+                <ScalarProperty Name="OffDesc" ColumnName="OffDesc" />
+                <ScalarProperty Name="OffQuantity" ColumnName="OffQuantity" />
+                <ScalarProperty Name="OffSold" ColumnName="OffSold" />
+                <ScalarProperty Name="OffpkID" ColumnName="OffpkID" />
+                <ScalarProperty Name="OffSecHashed" ColumnName="OffSecHashed" />
+                <ScalarProperty Name="OffDate" ColumnName="OffDate" />
+                <ScalarProperty Name="OffTime" ColumnName="OffTime" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="View_Prod">
+            <EntityTypeMapping TypeName="EconomyModel.View_Prod">
+              <MappingFragment StoreEntitySet="View_Prod">
+                <ScalarProperty Name="Categories" ColumnName="Categories" />
+                <ScalarProperty Name="ImagePath" ColumnName="ImagePath" />
+                <ScalarProperty Name="subCategories" ColumnName="subCategories" />
+                <ScalarProperty Name="fkCategory" ColumnName="fkCategory" />
+                <ScalarProperty Name="imgpath" ColumnName="imgpath" />
+                <ScalarProperty Name="hashed" ColumnName="hashed" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="BriefSpecs" ColumnName="BriefSpecs" />
+                <ScalarProperty Name="MainImage" ColumnName="MainImage" />
+                <ScalarProperty Name="Description" ColumnName="Description" />
+                <ScalarProperty Name="Specs" ColumnName="Specs" />
+                <ScalarProperty Name="fkSubCat" ColumnName="fkSubCat" />
+                <ScalarProperty Name="Price" ColumnName="Price" />
+                <ScalarProperty Name="Brand" ColumnName="Brand" />
+                <ScalarProperty Name="Color" ColumnName="Color" />
+                <ScalarProperty Name="ProdHashedID" ColumnName="ProdHashedID" />
+                <ScalarProperty Name="UniqCode" ColumnName="UniqCode" />
+                <ScalarProperty Name="SeenNumber" ColumnName="SeenNumber" />
+                <ScalarProperty Name="Quantity" ColumnName="Quantity" />
+                <ScalarProperty Name="Sold" ColumnName="Sold" />
+                <ScalarProperty Name="ProductpkID" ColumnName="ProductpkID" />
+                <ScalarProperty Name="UCode" ColumnName="UCode" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="View_Purchase">
+            <EntityTypeMapping TypeName="EconomyModel.View_Purchase">
+              <MappingFragment StoreEntitySet="View_Purchase">
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="Family" ColumnName="Family" />
+                <ScalarProperty Name="Phone" ColumnName="Phone" />
+                <ScalarProperty Name="NCode" ColumnName="NCode" />
+                <ScalarProperty Name="Location" ColumnName="Location" />
+                <ScalarProperty Name="PostalCode" ColumnName="PostalCode" />
+                <ScalarProperty Name="PurchasepkID" ColumnName="PurchasepkID" />
+                <ScalarProperty Name="fkUserID" ColumnName="fkUserID" />
+                <ScalarProperty Name="PurchaseList" ColumnName="PurchaseList" />
+                <ScalarProperty Name="PurchaseDate" ColumnName="PurchaseDate" />
+                <ScalarProperty Name="trackingID" ColumnName="trackingID" />
+                <ScalarProperty Name="transID" ColumnName="transID" />
+                <ScalarProperty Name="FactorNum" ColumnName="FactorNum" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="CardNumber" ColumnName="CardNumber" />
+                <ScalarProperty Name="ProductsList" ColumnName="ProductsList" />
+                <ScalarProperty Name="PayPrice" ColumnName="PayPrice" />
+                <ScalarProperty Name="BuyDate" ColumnName="BuyDate" />
+                <ScalarProperty Name="BuyTime" ColumnName="BuyTime" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="true" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

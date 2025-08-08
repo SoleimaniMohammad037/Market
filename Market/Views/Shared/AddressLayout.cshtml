@@ -1,0 +1,651 @@
+﻿
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>HakDuck - Checkout</title>
+    <meta name="description" content="">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="apple-touch-icon" href="icon.png">
+    <!-- Place favicon.ico in the root directory -->
+    <!-- bootstrap v4.0.0 -->
+    <link rel="stylesheet" href="~/assets/css/bootstrap.min.css">
+    <!-- fontawesome-icons css -->
+    <link rel="stylesheet" href="~/assets/css/font-awesome.min.css">
+    <!-- themify-icons css -->
+    <link rel="stylesheet" href="~/assets/css/themify-icons.css">
+    <!-- elegant css -->
+    <link rel="stylesheet" href="~/assets/css/elegant.css">
+    <!-- elegant css -->
+    <link rel="stylesheet" href="~/assets/css/jquery.mmenu.css">
+    <!-- jquery-ui.min css -->
+    <link rel="stylesheet" href="~/assets/css/jquery-ui.min.css">
+    <!-- venobox css -->
+    <link rel="stylesheet" href="~/assets/css/venobox.css">
+    <!-- slick css -->
+    <link rel="stylesheet" href="~/assets/css/slick.css">
+    <!-- slick-theme css -->
+    <link rel="stylesheet" href="~/assets/css/slick-theme.css">
+    <!-- cssanimation css -->
+    <link rel="stylesheet" href="~/assets/css/cssanimation.min.css" />
+    <!-- animate css -->
+    <link rel="stylesheet" href="~/assets/css/animate.css" />
+    <!-- helper css -->
+    <link rel="stylesheet" href="~/assets/css/helper.css">
+    <!-- style css -->
+    <link rel="stylesheet" href="~/assets/css/style.css">
+    <!-- responsive css -->
+    <link rel="stylesheet" href="~/assets/css/responsive.css">
+</head>
+
+<body>
+    @Html.AntiForgeryToken()
+    <!--[if lte IE 9]>
+    <p class="browserupgrade">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience and security.</p>
+    <![endif]-->
+    <!--header-area start-->
+    <header class="header-area pb-22">
+        <div class="desktop-header">
+            <!--header-top-->
+            <div class="header-top">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="topbar-left">
+                                <ul class="list-none">
+                                    <li>SHOP EVENTS & SAVE UP TO <span>65% OFF!</span></li>
+                                    <li>Call Us: <span>001-1234-88888</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="topbar-right">
+                                <div class="social-icons pull-right">
+                                    <a href="#"><i class="fa fa-facebook"></i></a>
+                                    <a href="#"><i class="fa fa-twitter"></i></a>
+                                    <a href="#"><i class="fa fa-instagram"></i></a>
+                                    <a href="#"><i class="fa fa-youtube"></i></a>
+                                </div>
+                                <div class="currency-bar lang-bar pull-right">
+                                    <ul>
+                                        <li>
+                                            <a href="#"><img src="~/assets/images/icons/gb.png" alt="" />English <i class="fa fa-angle-down"></i></a>
+                                            <ul>
+                                                <li><a href="#">French</a></li>
+                                                <li><a href="#">Chinese</a></li>
+                                            </ul>
+                                        </li>
+                                        <li><span class="br">|</span></li>
+                                    </ul>
+                                </div>
+                                <div class="currency-bar pull-right">
+                                    <ul>
+                                        <li>
+                                            <a href="#">USD <i class="fa fa-angle-down"></i></a>
+                                            <ul>
+                                                <li><a href="#">EUR</a></li>
+                                                <li><a href="#">AUD</a></li>
+                                            </ul>
+                                        </li>
+                                        <li><span>|</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--header-bottom-->
+            <div class="sticker header-bottom">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="col-lg-2">
+                            <div class="logo">
+                                <a href="index.html"><img src="~/assets/images/logo.png" alt="logo" /></a>
+                            </div>
+                        </div>
+                        <div class="col-lg-8">
+                            <div class="mainmenu">
+                                <nav>
+                                    <ul>
+                                        <li>
+                                            <a href="index.html">Home <b class="caret"></b></a>
+                                            <ul class="submenu">
+                                                <li><a href="index.html">Home Version 1</a></li>
+                                                <li><a href="index-2.html">Home Version 2</a></li>
+                                                <li><a href="index-3.html">Home Version 3</a></li>
+                                                <li><a href="index-4.html">Home Version 4</a></li>
+                                                <li><a href="index-5.html">Home Version 5</a></li>
+                                                <li><a href="index-6.html">Home Version 6</a></li>
+                                            </ul>
+                                        </li>
+                                        <li>
+                                            <a href="#">
+                                                <span class="text-label label-featured">Featured</span>
+                                                Shop
+                                                <b class="caret"></b>
+                                            </a>
+                                            <ul class="mega-menu">
+                                                <li class="megamenu-single">
+                                                    <span class="mega-menu-title">Shop Page</span>
+                                                    <ul>
+                                                        <li><a href="shop.html">Shop Grid</a></li>
+                                                        <li><a href="shop-list.html">Shop List</a></li>
+                                                        <li><a href="shop-list-col-3.html">Shop Column 3</a></li>
+                                                        <li><a href="product-details.html">Product Details</a></li>
+                                                        <li><a href="poduct-details-sidebar.html">Product Details Sidebar</a></li>
+                                                    </ul>
+                                                </li>
+                                                <li class="megamenu-single">
+                                                    <span class="mega-menu-title">Featured</span>
+                                                    <ul>
+                                                        <li><a href="wishlist.html">Wishlist</a></li>
+                                                        <li><a href="shopping-cart.html">Shopping Cart</a></li>
+                                                        <li><a href="shop-compare.html">Shop Compare</a></li>
+                                                        <li><a href="checkout.html">Checkout</a></li>
+                                                    </ul>
+                                                </li>
+                                                <li class="megamenu-single">
+                                                    <span class="mega-menu-title">Pages</span>
+                                                    <ul>
+                                                        <li><a href="about.html">About </a></li>
+                                                        <li><a href="faq.html">FAQ</a></li>
+                                                        <li><a href="coming-soon.html">Coming Soon</a></li>
+                                                        <li><a href="404.html">404 Error</a></li>
+                                                    </ul>
+                                                </li>
+                                                <li class="megamenu-single">
+                                                    <span class="mega-menu-title">Blog</span>
+                                                    <ul>
+                                                        <li><a href="blog.html">Blog List</a></li>
+                                                        <li><a href="blog-grid.html">Blog Grid</a></li>
+                                                        <li><a href="blog-fullwidth.html">Blog Fullwidth</a></li>
+                                                        <li><a href="blog-details.html">Blog Details</a></li>
+                                                    </ul>
+                                                </li>
+                                            </ul>
+                                        </li>
+                                        <li>
+                                            <a href="#">
+                                                <span class="text-label label-hot">Hot</span>
+                                                Pages
+                                                <b class="caret"></b>
+                                            </a>
+                                            <ul class="submenu">
+                                                <li><a href="about.html">About Us</a></li>
+                                                <li><a href="faq.html">FAQ</a></li>
+                                                <li><a href="coming-soon.html">Coming Soon</a></li>
+                                                <li><a href="404.html">404 Eror</a></li>
+                                            </ul>
+                                        </li>
+                                        <li>
+                                            <a href="#">Blog <b class="caret"></b></a>
+                                            <ul class="submenu">
+                                                <li><a href="blog.html">Blog</a></li>
+                                                <li><a href="blog-grid.html">Blog Grid</a></li>
+                                                <li><a href="blog-fullwidth.html">Blog Full Width</a></li>
+                                                <li><a href="blog-details.html">Blog Details</a></li>
+                                            </ul>
+                                        </li>
+                                        <li><a href="contact.html">Contact</a></li>
+                                        <li><a href="#">Purchase Theme</a></li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="col-lg-2">
+                            <div class="register-login pull-right">
+                                <a href="#">Register</a>
+                                <span>/</span>
+                                <a href="#">Sign in</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--products-search-->
+
+        </div>
+        <!--mobile-header-->
+        <!--breadcrumb-area start-->
+        <div class="breadcrumb-area mt-25">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="breadcrumbs">
+                            <ul>
+                                <li><a href="#">Home <i class="fa fa-angle-right"></i></a></li>
+                                <li><a href="#">Smartphones & Tablets <i class="fa fa-angle-right"></i></a></li>
+                                <li>Shop Grid 05 Col</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--breadcrumb-area end-->
+    </header>
+    <!--header-area end-->
+    @RenderBody()
+    <div>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div id="progress">
+                        <div class="part">
+                            <div class="desc"><span>خرید موفقیت آمیز</span></div>
+                            <div class="circle"><span><i class="fa fa-check"></i></span></div>
+                        </div>
+                        <div class="part on">
+                            <div class="desc"><span>ثبت مشخصات</span></div>
+                            <div class="circle"><span><i class="fa-solid fa-location-dot"></i></span></div>
+                        </div>
+                        <div class="part on">
+                            <div class="desc"><span>ورود</span></div>
+                            <div class="circle"><span><i class="fa fa-sign-in"></i></span></div>
+                        </div>
+                        <div class="part on">
+                            <div class="desc"><span>فهرست کالاها</span></div>
+                            <div class="circle"><span><i class="fa fa-shopping-cart"></i></span></div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--checkout-area start-->
+    <div class="checkout-area mt-15">
+        <div class="container">
+
+
+            <div class="billing_details">
+                <div class="row mt-10">
+                    <div class="col-lg-8">
+                        <h3 style="text-align:right;">جزئيات سفارش</h3>
+                        <div style="direction:rtl;" class="row contact_form">
+                            <div class="col-md-6 form-group p_star">
+                                <input type="text" oninput="namewarning(this.value)" class="form-control" id="name" name="name" />
+                                <span class="placeholder" data-placeholder="نام"></span>
+                                <div id="name-v" class="validate"></div>
+                            </div>
+
+                            <div class="col-md-6 form-group p_star">
+                                <input type="text" oninput="familywarning(this.value)" class="form-control" id="family" name="family" />
+                                <span class="placeholder" data-placeholder="نام خانوادگی"></span>
+                                <div id="family-v" class="validate"></div>
+                            </div>
+
+                            @*<div class="col-md-12 form-group">
+                                    <input type="text" class="form-control" id="company" name="company" placeholder="Company name" />
+                                </div>*@
+                            <div class="col-md-6 form-group p_star">
+                                <input type="text" maxlength="10" oninput="NCodewarning(this.value)" onclick="setNCodeFilter(this.id)" class="form-control" id="NCode" name="NCode" />
+                                <span class="placeholder" data-placeholder="کد ملی"></span>
+                                <div id="NCode-v" class="validate"></div>
+                            </div>
+                            <div class="col-md-6 form-group p_star">
+                                <input type="text" maxlength="10" oninput="warning(this.value)" onclick="setCodeFilter(this.id)" class="form-control" id="postalcode" name="postalcode" />
+                                <span class="placeholder" data-placeholder="کد پستی"></span>
+                                <div id="postalcode-v" class="validate"></div>
+                            </div>
+                            <div style="padding-top:10px;">
+                                <h5 style="color:red;text-align:right;">
+                                    توجه : مکان خود را با استفاده از کلیدهای بزرگنمایی و کوچکنمایی در بالای نقشه پیدا
+                                    کرده و بر روی آن کلیک کنید تا نشانی شما بصورت خودکار ثبت شود . (توجه کنید
+                                    جزئيات نشانی را بررسی و درصورت کم و کاستی داشتن آن را کامل کنید .)
+                                    در صورتی که پاسخی از نقشه دریافت نشد ، نشانی را دستی وارد کنید .
+                                </h5>
+                            </div>
+                            <div id="map" class="map"></div>
+                            <div class="col-md-12" style="padding-bottom:30px;padding-top:10px;text-align:right">
+                                <input id="lon" type="number" placeholder="طول جغرافیایی" step="0.000001">
+                                <input id="lat" type="number" placeholder="عرض جغرافیایی" step="0.000001">
+
+                            </div>
+                            <div class="col-md-4 form-group p_star">
+                                <input type="text" oninput="provincewarning(this.value)" class="form-control" id="province" name="province" />
+                                <span class="placeholder" data-placeholder="استان"></span>
+                                <div id="province-v" class="validate"></div>
+                            </div>
+                            <div class="col-md-4 form-group p_star">
+                                <input type="text" oninput="citywarning(this.value)" class="form-control" id="city" name="city" />
+                                <span class="placeholder" data-placeholder="شهرستان"></span>
+                                <div id="city-v" class="validate"></div>
+                            </div>
+                            <div class="col-md-4 form-group p_star">
+                                <input type="text" oninput="townwarning(this.value)" class="form-control" id="town" name="town" />
+                                <span class="placeholder" data-placeholder="بخش"></span>
+                                <div id="town-v" class="validate"></div>
+                            </div>
+                            <div class="col-md-6 form-group p_star">
+                                <input type="text" oninput="streetwarning(this.value)" class="form-control" id="street" name="street" />
+                                <span class="placeholder" data-placeholder="منطقه/خیابان"></span>
+                                <div id="street-v" class="validate"></div>
+                            </div>
+                            <div class="col-md-6 form-group p_star">
+                                <input type="text" oninput="elaboratewarning(this.value)" class="form-control" id="elaborate" name="elaborate" />
+                                <span class="placeholder" data-placeholder="کوچه/پلاک"></span>
+                                <div id="elaborate-v" class="validate"></div>
+                            </div>
+                            @*<div class="col-md-12 form-group p_star">
+                                    <select class="country_select">
+                                        <option value="1">District</option>
+                                        <option value="2">District</option>
+                                        <option value="4">District</option>
+                                    </select>
+                                </div>*@
+                            
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="sidebar-checkout">
+                            <div class="cart-box cart-coupon fix">
+                                <h5>عبارت تخفیف</h5>
+                                <div class="cart-box-inner">
+                                    <p>کلمه یا عبارت تخفیف را وارد کنید</p>
+                                    <input type="text" />
+                                    <a href="#" class="btn-common">به کار بستن</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="order_box">
+                            <h2>Your Order</h2>
+                            <div class="list table-responsive">
+                                <table style="direction:rtl">
+                                    <thead>
+                                        <tr>
+
+                                            <th style="text-align:right">نام محصول</th>
+
+                                            <th style="width:5%;text-align:center;">تعداد</th>
+                                            <th style="width:10%;text-align:left;">مجموع</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody id="yourorder">
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="table-responsive">
+                                <table style="direction:rtl">
+                                    <thead>
+                                        <tr>
+
+                                            <th style="text-align:right"></th>
+
+
+                                            <th style="width:10%;text-align:left;"></th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <h4 style="text-align:right">قیمت کالاها :</h4>
+                                            </td>
+                                            <td>
+                                                <span id="subprice" class="cart-product-price"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <h4 style="text-align:right">تخفیف :</h4>
+                                            </td>
+                                            <td>
+                                                <span id="prodtotdisc" class="cart-product-price"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <h4 style="text-align:right">هزینه ارسال :</h4>
+                                            </td>
+                                            <td>
+                                                <span id="post" class="cart-product-price"></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <h4 style="text-align:right">مبلغ پرداختی :</h4>
+                                            </td>
+                                            <td>
+                                                <span id="moneypay" class="cart-product-price"></span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                @*<li>
+                                        <a style="text-align:right">قيمت كالاها :<span class="pull-left" id="subprice"></span></a>
+                                    </li>
+                                    <li>
+                                        <a href="#">
+                                            Shipping
+                                            <span>Flat rate: $50.00</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#">
+                                            Total<span>$2210.00</span>
+                                        </a>
+                                    </li>*@
+                            </div>
+
+                            <a class="pay btn w-100" onclick="checkbasket()">رفتن به درگاه بانکی</a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--checkout-area end-->
+    <!--brands-area start-->
+    <div class="container mt-20">
+        <div class="brands-area br-none">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="brand-items">
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="~/assets/images/brands/1.jpg" alt="" />
+                            </a>
+                        </div>
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="~/assets/images/brands/2.jpg" alt="" />
+                            </a>
+                        </div>
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="~/assets/images/brands/3.jpg" alt="" />
+                            </a>
+                        </div>
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="~/assets/images/brands/4.jpg" alt="" />
+                            </a>
+                        </div>
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="~/assets/images/brands/5.jpg" alt="" />
+                            </a>
+                        </div>
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="~/assets/images/brands/6.jpg" alt="" />
+                            </a>
+                        </div>
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="~/assets/images/brands/7.jpg" alt="" />
+                            </a>
+                        </div>
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="~/assets/images/brands/8.jpg" alt="" />
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--brands-area end-->
+    <!--footer-area start-->
+    <footer class="mt-20">
+        <div class="footer-area">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-4">
+                        <div class="company-info">
+                            <img src="~/assets/images/logo.png" alt="logo" />
+                            <p>101 E 129th St, East Chicago, <br /> IN 46312, US</p>
+                            <p>Phone: 001-1234-88888</p>
+                            <p>Email: info.deercreative@gmail.com</p>
+                        </div>
+                        <div class="social-icons style-2 style-4">
+                            <strong>GET IN TOUCH !</strong>
+                            <a href="#"><i class="fa fa-facebook"></i></a>
+                            <a href="#"><i class="fa fa-twitter"></i></a>
+                            <a href="#"><i class="fa fa-instagram"></i></a>
+                            <a href="#"><i class="fa fa-youtube"></i></a>
+                        </div>
+                    </div>
+                    <div class="col-lg-8 mt-sm-45">
+                        <div class="row">
+                            <div class="col-lg-4 col-sm-6">
+                                <div class="fooer-widget">
+                                    <h4>Find It Fast</h4>
+                                    <div class="footer-menu">
+                                        <ul>
+                                            <li><a href="#">Laptop $ Computers</a></li>
+                                            <li><a href="#">Smart Phone & Tablets</a></li>
+                                            <li><a href="#">TV & Audio</a></li>
+                                            <li><a href="#">Cameras & Photography</a></li>
+                                            <li><a href="#">Gadgets</a></li>
+                                            <li><a href="#">Car Electronic & GP5</a></li>
+                                            <li><a href="#">Accesories</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-sm-6">
+                                <div class="fooer-widget">
+                                    <h4>Information</h4>
+                                    <div class="footer-menu">
+                                        <ul>
+                                            <li><a href="#">Find a Store</a></li>
+                                            <li><a href="#">About Us</a></li>
+                                            <li><a href="#">Contact Us</a></li>
+                                            <li><a href="#">Delivery information</a></li>
+                                            <li><a href="#">Privacy Policy</a></li>
+                                            <li><a href="#">Terms & Conditions</a></li>
+                                            <li><a href="#">Gift Cards</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-sm-6 mt-sm-35">
+                                <div class="fooer-widget">
+                                    <h4>Customer Care</h4>
+                                    <div class="footer-menu">
+                                        <ul>
+                                            <li><a href="#">My Account</a></li>
+                                            <li><a href="#">Order History</a></li>
+                                            <li><a href="#">Wish List</a></li>
+                                            <li><a href="#">Customer Service</a></li>
+                                            <li><a href="#">Returns / Exchange</a></li>
+                                            <li><a href="#">FAQs</a></li>
+                                            <li><a href="#">Product Support</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--subscribe-area-start-->
+        <div class="subscribe-area pd-25">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-7">
+                        <div class="subscribe-text">
+                            <h3>Sign Up to <strong>Newsletter</strong></h3>
+                            <p>Subscribe our newsletter gor get notification about information discount.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="subscribe-form style-3">
+                            <input type="text" placeholder="Your email address" />
+                            <button>Subscribe</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--subscribe-area-end-->
+        <!--copyright-area start-->
+        <div class="copyright-area pd-20">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="copyright style-2">
+                            <p>Copyright 2019 &copy; <a href="#">HakDuck</a>. All rights reserved.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="payment-gateways pull-right">
+                            <img src="~/assets/images/footer/p1.png" alt="" />
+                            <img src="~/assets/images/footer/p2.png" alt="" />
+                            <img src="~/assets/images/footer/p3.png" alt="" />
+                            <img src="~/assets/images/footer/p4.png" alt="" />
+                            <img src="~/assets/images/footer/p5.png" alt="" />
+                            <img src="~/assets/images/footer/p6.png" alt="" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--copyright-area end-->
+    </footer>
+    <!--footer-area end-->
+    <!-- modernizr js -->
+    <script src="~/assets/js/modernizer-3.6.0.min.js"></script>
+    <!-- jquery-3.3.1 version -->
+
+    <script src="~/assets/js/jquery-3.6.4.min.js"></script>
+    <!-- bootstra.min js -->
+    <script src="~/assets/js/bootstrap.min.js"></script>
+    <!-- mmenu js -->
+    <script src="~/assets/js/jquery.mmenu.js"></script>
+    <!-- easing js -->
+    <script src="~/assets/js/jquery.easing.min.js"></script>
+    <!---slick-js-->
+    <script src="~/assets/js/slick.min.js"></script>
+    <!---letteranimation-js-->
+    <script src="~/assets/js/letteranimation.min.js"></script>
+    <!-- jquery-ui js -->
+    <script src="~/assets/js/jquery-ui.min.js"></script>
+    <!-- jquery.countdown js -->
+    <script src="~/assets/js/jquery.countdown.min.js"></script>
+    <!-- venobox js -->
+    <script src="~/assets/js/venobox.min.js"></script>
+    <!-- plugins js -->
+    <script src="~/assets/js/plugins.js"></script>
+    <!-- main js -->
+    <script src="~/assets/js/main.js"></script>
+    <script src="~/assets/js/fontawesome.js"></script>
+    <script src="~/assets/js/sweetalert2.js"></script>
+    <script src="https://static.neshan.org/sdk/openlayers/v8.1.0/neshan-sdk/v1.0.5/index.js"></script>
+    @RenderSection("send", required: false)
+</body>
+</html>

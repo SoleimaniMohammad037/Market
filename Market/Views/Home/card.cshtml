@@ -1,0 +1,194 @@
+﻿@using Market.Models;
+@{
+
+    Layout = "~/Views/Shared/CartLayout.cshtml";
+}
+@section cart{
+    <script>
+        var shop = localStorage.getItem("basket");
+        var items = shop.split(',').map(Number);
+        var unique = [...new Set(items)].toString();
+        var tp = 0;
+        var newitems = [];
+        $(document).ready(function () {
+            $.ajax({
+                type: 'POST',
+                url: "/Home/basket",
+                data: { unique: unique },
+                async: true,
+                success: function (res) {
+                    if (res.stat == true) {
+                        if (res.prod.length > 0) {
+                            for (var item in res.prod) {
+                                $("#tblrows").append(
+                                    '<tr>' +
+                                    '<td>' +
+                                    '<div class="cart-product-thumb">' +
+                                    '<a><img src="' + res.prod[item].MainImage + '" style="min-width:90%;height:auto;" alt="" /></a>' +
+                                    '</div>' +
+                                    '</td>' +
+                                    '<td>' +
+                                    '<div class="cart-product-name">' +
+                                    '<h5>' + res.prod[item].Name + '</h5>' +
+                                    '</div>' +
+                                    '</td>' +
+                                    '<td style="text-align:center;">' +
+                                    '<span class="cart-product-price">' + res.prod[item].Price + '</span>' +
+                                    '</td>' +
+                                    '<td>' +
+                                    '<div class="cart-quantity-changer">' +
+
+                                    '<span id="quant_' + res.prod[item].UniqCode + '"></span>' +
+
+                                    '</div>' +
+                                    '</td>' +
+                                    '<td style="text-align:center;">' +
+                                    '<span id="rowprice_' + res.prod[item].UniqCode + '" class= "cart-product-price" ></span > ' +
+                                    '</td>' +
+
+
+                                    '</tr>'
+                                )
+                                var quantity = items.filter(x => x == res.prod[item].UniqCode).length;
+                                if (quantity >= res.prod[item].Quantity) {
+                                    document.getElementById("quant_" + res.prod[item].UniqCode).innerHTML = res.prod[item].Quantity;
+                                    document.getElementById("rowprice_" + res.prod[item].UniqCode).innerHTML = res.prod[item].Quantity * res.prod[item].Price;
+                                    tp += res.prod[item].Quantity * res.prod[item].Price;
+                                    for (var i = 0; i < res.prod[item].Quantity; i++) {
+                                        newitems.push(res.prod[item].UniqCode);
+                                    }
+                                }
+                                else {
+                                    document.getElementById("quant_" + res.prod[item].UniqCode).innerHTML = quantity;
+                                    document.getElementById("rowprice_" + res.prod[item].UniqCode).innerHTML = quantity * res.prod[item].Price;
+                                    tp += quantity * res.prod[item].Price;
+                                    for (var i = 0; i < quantity; i++) {
+                                        newitems.push(res.prod[item].UniqCode);
+                                    }
+                                }
+                            }
+                        }
+                        if (res.discprod.length > 0) {
+                            for (var item in res.discprod) {
+                                $("#tblrows").append(
+                                    '<tr>' +
+                                    '<td>' +
+                                    '<div class="cart-product-thumb">' +
+                                    '<a><img src="' + res.discprod[item].ProductImage + '" style="min-width:90%;height:auto;" alt="" /></a>' +
+                                    '</div>' +
+                                    '</td>' +
+                                    '<td>' +
+                                    '<div class="cart-product-name">' +
+                                    '<h5><a>' + res.discprod[item].Name + '</a></h5>' +
+                                    '</div>' +
+                                    '</td>' +
+                                    '<td style="text-align:center;">' +
+                                    '<span class="cart-product-price">' + res.discprod[item].LowerPrice + '</span>' +
+                                    '</td>' +
+                                    '<td>' +
+                                    '<div class="cart-quantity-changer">' +
+
+                                    '<span id="quant_' + res.discprod[item].ProdUniCode + '"></span>' +
+
+                                    '</div>' +
+                                    '</td>' +
+                                    '<td style="text-align:center;">' +
+                                    '<span id="rowprice_' + res.discprod[item].ProdUniCode + '" class= "cart-product-price" ></span > ' +
+                                    '</td>' +
+
+
+                                    '</tr>'
+                                )
+                                var quantity = items.filter(x => x == res.discprod[item].ProdUniCode).length;
+                                if (quantity >= res.discprod[item].DiscQuantity) {
+                                    document.getElementById("quant_" + res.discprod[item].ProdUniCode).innerHTML = res.discprod[item].DiscQuantity;
+                                    document.getElementById("rowprice_" + res.discprod[item].ProdUniCode).innerHTML = res.discprod[item].DiscQuantity * res.discprod[item].LowerPrice;
+                                    tp += res.discprod[item].DiscQuantity * res.discprod[item].LowerPrice;
+                                    for (var i = 0; i < res.discprod[item].DiscQuantity; i++) {
+                                        newitems.push(res.discprod[item].ProdUniCode);
+                                    }
+                                }
+                                else {
+                                    document.getElementById("quant_" + res.discprod[item].ProdUniCode).innerHTML = quantity;
+                                    document.getElementById("rowprice_" + res.discprod[item].ProdUniCode).innerHTML = quantity * res.discprod[item].LowerPrice;
+                                    tp += quantity * res.discprod[item].LowerPrice;
+                                    for (var i = 0; i < quantity; i++) {
+                                        newitems.push(res.discprod[item].ProdUniCode);
+                                    }
+                                }
+                            }
+                        }
+                        if (res.offprod.length > 0) {
+                            for (var item in res.offprod) {
+                                $("#tblrows").append(
+                                    '<tr>' +
+                                    '<td>' +
+                                    '<div class="cart-product-thumb">' +
+                                    '<a><img src="' + res.offprod[item].OffProdImage + '" style="min-width:90%;height:auto;" alt="" /></a>' +
+                                    '</div>' +
+                                    '</td>' +
+                                    '<td>' +
+                                    '<div class="cart-product-name">' +
+                                    '<h5><a>' + res.offprod[item].OffName + '</a></h5>' +
+                                    '</div>' +
+                                    '</td>' +
+                                    '<td style="text-align:center;">' +
+                                    '<span class="cart-product-price">' + res.offprod[item].OffLowerPrice + '</span>' +
+                                    '</td>' +
+                                    '<td>' +
+                                    '<div class="cart-quantity-changer">' +
+
+                                    '<span id="quant_' + res.offprod[item].OffProdCode + '"></span>' +
+
+                                    '</div>' +
+                                    '</td>' +
+                                    '<td style="text-align:center;">' +
+                                    '<span id="rowprice_' + res.offprod[item].OffProdCode + '" class= "cart-product-price" ></span > ' +
+                                    '</td>' +
+
+
+                                    '</tr>'
+                                )
+                                var quantity = items.filter(x => x == res.offprod[item].OffProdCode).length;
+                                if (quantity >= res.offprod[item].OffQuantity) {
+                                    document.getElementById("quant_" + res.offprod[item].OffProdCode).innerHTML = res.offprod[item].OffQuantity;
+                                    document.getElementById("rowprice_" + res.offprod[item].OffProdCode).innerHTML = res.offprod[item].OffQuantity * res.offprod[item].OffLowerPrice;
+                                    tp += res.offprod[item].OffQuantity * res.offprod[item].OffLowerPrice;
+                                    for (var i = 0; i < res.offprod[item].OffQuantity; i++) {
+                                        newitems.push(res.offprod[item].OffProdCode);
+                                    }
+                                }
+                                else {
+                                    document.getElementById("quant_" + res.offprod[item].OffProdCode).innerHTML = quantity;
+                                    document.getElementById("rowprice_" + res.offprod[item].OffProdCode).innerHTML = quantity * res.offprod[item].OffLowerPrice;
+                                    tp += quantity * res.offprod[item].OffLowerPrice;
+                                    for (var i = 0; i < quantity; i++) {
+                                        newitems.push(res.offprod[item].OffProdCode);
+                                    }
+                                }
+                            }
+                        }
+                        localStorage.setItem("basket", newitems);
+                        document.getElementById("plusprice").innerHTML = tp;
+                        document.getElementById("discountprice").innerHTML = tp;
+                    }
+                    else if (res.stat == false) {
+                        Swal.fire({
+                            title: '<strong>عملیات ناموفق</strong>',
+                            icon: 'error',
+                            html:
+                                res.prod
+                        });
+                    }
+                },
+                error: function () {
+
+                },
+                complete: function () {
+
+                }
+            })
+        })
+    </script>
+}
+

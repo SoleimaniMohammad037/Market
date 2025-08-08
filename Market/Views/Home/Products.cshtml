@@ -1,0 +1,3133 @@
+﻿@using Market.Models;
+@{
+    ViewBag.Title = "Products";
+    Layout = "~/Views/Shared/ProductsLayout.cshtml";
+}
+
+@section scripts{
+
+    <script>
+        updatebadge();
+
+
+        var link = window.location.href;
+        
+        link = link.replace("http://emrooz.xyz/Home/Products/", "");
+        link = link.split('=');
+        var event = link[1].split('&');
+        event = parseInt(event[0]);
+        
+        pagesize = 2;
+        $(document).ready(function () {
+
+            if (link[0] == "?param1") {
+                var res = $.parseJSON($.ajax({
+
+                    type: "POST",
+                    url: "/Home/getprods",
+                    data: { ls: link[3] },
+                    async: false
+
+                }).responseText);
+
+                
+                if (res.stat == true) {
+
+                    window.top.document.title = "فروشگاه اینترنتی امروز" + "/" + res.prods[0].Categories + "/" + res.prods[0].subCategories;
+                    $("#addprods").empty();
+                    $("#brands").empty();
+                    $("#colors").empty();
+                    var brands = [];
+                    var colors = [];
+                    var prices = [];
+                    for (var item in res.prods) {
+
+                        var spaces = res.prods[item].Name.replace(/ /g, "-");
+
+                        $("#addprods").append(
+                            //'<div>' +
+                            //'<img src="/assets/img/3.jpg"/>' +
+                            //'</div>'
+                            '<div id="disable_' + res.prods[item].UniqCode + '" class= "addedprods col-xl-3 col-md-4 col-sm-6 ' + res.prods[item].Brand + ' ' + res.prods[item].Color + '" > ' +
+                            '<div class="flexible product-single">' +
+                            '<div class="product-title">' +
+                            '<small><span> ' + res.prods[item].Brand + '</span ></small > ' +
+                            '<small><a> ' + res.prods[item].UniqCode + '</a ></small > ' +
+                            '<h4 style="height:120px"><a href="http://emrooz.xyz/Home/PDetails/?first=' + spaces + '&second=' + res.prods[item].UniqCode + '&third=' + res.prods[item].ProdHashedID + '" > ' + res.prods[item].Name + '</a ></h4 > ' +
+                            '</div>' +
+                            '<div class="product-thumb">' +
+                            '<a href="http://emrooz.xyz/Home/PDetails/?first=' + spaces + '&second=' + res.prods[item].UniqCode + '&third=' + res.prods[item].ProdHashedID + '" ><img src="' + res.prods[item].MainImage + '" alt="" /></a>' +
+                            //'<div class="product-quick-view">' +
+                            //'<a href="javascript:void(0);" data-toggle="modal" data-target="#quick-view">quick view</a>' +
+                            //'</div>' +
+                            '</div>' +
+                            '<div class="product-price-rating">' +
+                            '<div class="pull-left">' +
+                            '<span class="spanprice">' + res.prods[item].Price + '</span>' +
+                            '</div>' +
+                            '<div class="pull-right">' +
+
+                            '<span id="exist_' + res.prods[item].UniqCode + '"></span>' +
+                            '</div>' +
+                            '</div>' +
+                            
+                            '</div>' +
+                            '</div>'
+                        )
+
+                        if (!brands.includes(res.prods[item].Brand)) {
+                            brands.push(res.prods[item].Brand);
+                        }
+                        if (!colors.includes(res.prods[item].Color)) {
+                            colors.push(res.prods[item].Color);
+                        }
+                        if (!prices.includes(res.prods[item].Price)) {
+                            prices.push(res.prods[item].Price);
+                        }
+                        if (res.prods[item].Quantity <= 0) {
+                            document.getElementById("exist_" + res.prods[item].UniqCode).textContent = "ناموجود";
+                            $("#disable_" + res.prods[item].UniqCode).addClass("disabledProduct");
+                            $("#disable_" + res.prods[item].UniqCode).parent().find(':input').each(function () {
+                                $(this).prop('disabled', true);
+                            });
+                        }
+                    }
+
+                    for (var t = 0; t < brands.length; t++) {
+                        $("#brands").append(
+
+                            '<li class="allbrands">' +
+                            '<input type="checkbox" name="' + brands[t] + '" value="' + brands[t] + '" id="brand_' + brands[t] + '" />' +
+                            '<label for="brand_' + brands[t] + '">' + brands[t] + '</label > ' +
+                            '</li>'
+
+                        )
+                    }
+                    for (var r = 0; r < colors.length; r++) {
+                        $("#colors").append(
+
+                            '<li class="allcolors">' +
+                            '<input class="w" type="checkbox" name="' + colors[r] + '" value="' + colors[r] + '" id="color_' + colors[r] + '" />' +
+                            '<label for="color_' + colors[r] + '">' + colors[r] + '</label > ' +
+                            '</li>'
+
+                        )
+
+                    }
+
+
+                    $("#slider-range").slider({
+                        range: true,
+                        min: Math.min.apply(Math, prices),
+                        max: Math.max.apply(Math, prices),
+                        values: [Math.min.apply(Math, prices), Math.max.apply(Math, prices)],
+                        slide: function (event, ui) {
+                            $("#amount").val("$" + ui.values[0] + " - $" + ui.values[1]);
+                        }
+                    });
+                    $("#amount").val("$" + $("#slider-range").slider("values", 0) +
+                        " - $" + $("#slider-range").slider("values", 1));
+
+                }
+                else if (res.stat == false) {
+                    Swal.fire({
+                        title: '<strong>عملیات ناموفق</strong>',
+                        icon: 'error',
+                        html:
+                            res.prods
+                    });
+                }
+
+               
+                //$("#selector").empty();
+                //$("#selector").append('<ul id="prodpagin"></ul>');
+                //var pageCount = Math.ceil($(".addedprods").length / pagesize);
+                //for (var i = 0; i < pageCount; i++) {
+                //    $("#prodpagin").append('<li><a href="#">' + (i + 1) + '</a></li>');
+                //}
+                //$("#prodpagin li").first().find("a").addClass("current");
+                //showpage = function (page) {
+                //    $(".addedprods").hide();
+                //    $(".addedprods").each(function (n) {
+                //        if (n >= pagesize * (page - 1) && n < pagesize * page) {
+                //            $(this).show();
+                //        }
+                //    });
+                //}
+                //showpage(1);
+
+                //$("#prodpagin li a").click(function () {
+                //    $("#prodpagin li a").removeClass("current");
+                //    $(this).addClass("current");
+                //    showpage(parseInt($(this).text()));
+                //});
+
+
+                // Returns an array of maxLength (or less) page numbers
+                // where a 0 in the returned array denotes a gap in the series.
+                // Parameters:
+                //   totalPages:     total number of pages
+                //   page:           current page
+                //   maxLength:      maximum size of returned array
+                function getProdPageList(totalPages, page, maxLength) {
+                    if (maxLength < 5) throw "maxLength must be at least 5";
+
+                    function range(start, end) {
+                        return Array.from(Array(end - start + 1), (_, i) => i + start);
+                    }
+
+                    var sideWidth = maxLength < 9 ? 1 : 2;
+                    var leftWidth = (maxLength - sideWidth * 2 - 3) >> 1;
+                    var rightWidth = (maxLength - sideWidth * 2 - 2) >> 1;
+                    if (totalPages <= maxLength) {
+                        // no breaks in list
+                        return range(1, totalPages);
+                    }
+                    if (page <= maxLength - sideWidth - 1 - rightWidth) {
+                        // no break on left of page
+                        return range(1, maxLength - sideWidth - 1)
+                            .concat(0, range(totalPages - sideWidth + 1, totalPages));
+                    }
+                    if (page >= totalPages - sideWidth - 1 - rightWidth) {
+                        // no break on right of page
+                        return range(1, sideWidth)
+                            .concat(0, range(totalPages - sideWidth - 1 - rightWidth - leftWidth, totalPages));
+                    }
+                    // Breaks on both sides
+                    return range(1, sideWidth)
+                        .concat(0, range(page - leftWidth, page + rightWidth),
+                            0, range(totalPages - sideWidth + 1, totalPages));
+                }
+
+                // Below is an example use of the above function.
+                $(function () {
+                    // Number of items and limits the number of items per page
+                    var numberOfItems = $(".addedprods").length;
+                    var limitPerPage = 1;
+                    // Total pages rounded upwards
+                    var totalPages = Math.ceil(numberOfItems / limitPerPage);
+                    // Number of buttons at the top, not counting prev/next,
+                    // but including the dotted buttons.
+                    // Must be at least 5:
+                    var paginationSize = 7;
+                    var currentPage;
+
+                    function prodshowPage(whichPage) {
+                        if (whichPage < 1 || whichPage > totalPages) return false;
+                        currentPage = whichPage;
+                        $(".addedprods").hide()
+                            .slice((currentPage - 1) * limitPerPage,
+                                currentPage * limitPerPage).show();
+                        // Replace the navigation items (not prev/next):            
+                        $("#selector li").slice(1, -1).remove();
+                        getProdPageList(totalPages, currentPage, paginationSize).forEach(item => {
+                            $("<li>").addClass("page-item")
+                                .addClass(item ? "current-page" : "disabled")
+                                .toggleClass("active", item === currentPage).append(
+                                    $("<a>").addClass("page-link").attr({
+                                        href: "javascript:void(0)"
+                                    }).text(item || "...")
+                                ).insertBefore("#next-page");
+                        });
+                        // Disable prev/next when at first/last page:
+                        $("#previous-page").toggleClass("disabled", currentPage === 1);
+                        $("#next-page").toggleClass("disabled", currentPage === totalPages);
+                        return true;
+                    }
+
+                    // Include the prev/next buttons:
+                    $("#selector").append(
+                        $("<li>").addClass("page-item").attr({ id: "previous-page" }).append(
+                            $("<a>").addClass("page-link").attr({
+                                href: "javascript:void(0)"
+                            }).text("Prev")
+                        ),
+                        $("<li>").addClass("page-item").attr({ id: "next-page" }).append(
+                            $("<a>").addClass("page-link").attr({
+                                href: "javascript:void(0)"
+                            }).text("Next")
+                        )
+                    );
+                    // Show the page links
+                    $("#addprods").show();
+                    prodshowPage(1);
+
+                    // Use event delegation, as these items are recreated later    
+                    $(document).on("click", "#selector li.current-page:not(.active)", function () {
+                        return prodshowPage(+$(this).text());
+                    });
+                    $("#next-page").on("click", function () {
+                        return prodshowPage(currentPage + 1);
+                    });
+
+                    $("#previous-page").on("click", function () {
+                        return prodshowPage(currentPage - 1);
+                    });
+                });
+            }
+
+        })
+        if (link[0] == "?param1") {
+            function filter() {
+                var brandCbs = document.querySelectorAll(".allbrands input[type='checkbox']");
+                var colorCbs = document.querySelectorAll(".allcolors input[type='checkbox']");
+                var filters = {
+                    chbrands: getClassOfCheckedCheckboxes(brandCbs),
+                    chcolors: getClassOfCheckedCheckboxes(colorCbs)
+                };
+
+                filterResults(filters);
+            }
+
+            function getClassOfCheckedCheckboxes(checkboxes) {
+                var classes = [];
+
+                if (checkboxes && checkboxes.length > 0) {
+                    for (var i = 0; i < checkboxes.length; i++) {
+                        var cb = checkboxes[i];
+
+                        if (cb.checked) {
+                            classes.push(cb.getAttribute("value"));
+                        }
+                    }
+                }
+
+                return classes;
+            }
+
+            function filterResults(filters) {
+                var rElems = document.querySelectorAll("div.allproducts>div.addedprods");
+                var rPrices = document.querySelectorAll("span.spanprice");
+                var hiddenElems = [];
+
+                if (!rElems || rElems.length <= 0) {
+                    return;
+                }
+
+                for (var i = 0; i < rElems.length; i++) {
+                    var el = rElems[i];
+                    var ep = rPrices[i].innerHTML;
+                    if (filters.chbrands.length > 0) {
+                        var isHidden = true;
+
+                        for (var j = 0; j < filters.chbrands.length; j++) {
+                            var filter = filters.chbrands[j];
+
+                            if (el.classList.contains(filter)) {
+                                isHidden = false;
+                                break;
+                            }
+                        }
+
+                        if (isHidden) {
+                            hiddenElems.push(el);
+                        }
+                    }
+
+                    if (filters.chcolors.length > 0) {
+                        var isHidden = true;
+
+                        for (var j = 0; j < filters.chcolors.length; j++) {
+                            var filter = filters.chcolors[j];
+
+                            if (el.classList.contains(filter)) {
+                                isHidden = false;
+                                break;
+                            }
+                        }
+
+                        if (isHidden) {
+                            hiddenElems.push(el);
+                        }
+                    }
+                    if (ep < $("#slider-range").slider("values", 0) || ep > $("#slider-range").slider("values", 1)) {
+                        hiddenElems.push(el);
+                    }
+                }
+                var showedElems = Object.values(rElems).filter(x => !Object.values(hiddenElems).includes(x));
+               
+                if (showedElems.length == 0) {
+                    $("#selector").empty();
+                }
+                
+                //$("#selector").empty();
+                //$("#selector").append('<ul id="paginate"></ul>');
+                //for (var i = 0; i < rElems.length; i++) {
+                //    rElems[i].style.display = "none";
+                //}
+                //var pageCount = Math.ceil(showedElems.length / pagesize);
+                //alert(pageCount);
+                //for (var i = 0; i < pageCount; i++) {
+                //    $("#paginate").append('<li><a href="#">' + (i + 1) + '</a></li>');
+                //}
+                //$("#paginate li").first().find("a").addClass("current");
+                //showPage = function (page) {
+                //    $(".addedprods").hide();
+                //    for (var i = 0; i < showedElems.length; i++) {
+                //        if (i >= pagesize * (page - 1) && i < pagesize * page)
+                //            showedElems[i].style.display = "block";
+                //    }
+                //}
+                //showPage(1);
+
+                //$("#paginate li a").click(function () {
+                //    $("#paginate li a").removeClass("current");
+                //    $(this).addClass("current");
+                //    showPage(parseInt($(this).text()))
+                //});
+
+
+                // Returns an array of maxLength (or less) page numbers
+                // where a 0 in the returned array denotes a gap in the series.
+                // Parameters:
+                //   totalPages:     total number of pages
+                //   page:           current page
+                //   maxLength:      maximum size of returned array
+                function getProdFilterPageList(totalPages, page, maxLength) {
+                    if (maxLength < 5) throw "maxLength must be at least 5";
+
+                    function range(start, end) {
+                        return Array.from(Array(end - start + 1), (_, i) => i + start);
+                    }
+
+                    var sideWidth = maxLength < 9 ? 1 : 2;
+                    var leftWidth = (maxLength - sideWidth * 2 - 3) >> 1;
+                    var rightWidth = (maxLength - sideWidth * 2 - 2) >> 1;
+                    if (totalPages <= maxLength) {
+                        // no breaks in list
+                        return range(1, totalPages);
+                    }
+                    if (page <= maxLength - sideWidth - 1 - rightWidth) {
+                        // no break on left of page
+                        return range(1, maxLength - sideWidth - 1)
+                            .concat(0, range(totalPages - sideWidth + 1, totalPages));
+                    }
+                    if (page >= totalPages - sideWidth - 1 - rightWidth) {
+                        // no break on right of page
+                        return range(1, sideWidth)
+                            .concat(0, range(totalPages - sideWidth - 1 - rightWidth - leftWidth, totalPages));
+                    }
+                    // Breaks on both sides
+                    return range(1, sideWidth)
+                        .concat(0, range(page - leftWidth, page + rightWidth),
+                            0, range(totalPages - sideWidth + 1, totalPages));
+                }
+
+                // Below is an example use of the above function.
+                $(function () {
+                    // Number of items and limits the number of items per page
+                    var numberOfItems = showedElems.length;
+                    var limitPerPage = 1;
+                    // Total pages rounded upwards
+                    var totalPages = Math.ceil(numberOfItems / limitPerPage);
+                    // Number of buttons at the top, not counting prev/next,
+                    // but including the dotted buttons.
+                    // Must be at least 5:
+                    var paginationSize = 7;
+                    var currentPage;
+
+                    function prodfiltershowPage(whichPage) {
+                        if (whichPage < 1 || whichPage > totalPages) return false;
+                        currentPage = whichPage;
+                        $(showedElems).hide()
+                            .slice((currentPage - 1) * limitPerPage,
+                                currentPage * limitPerPage).show();
+                        // Replace the navigation items (not prev/next):            
+                        $("#selector li").slice(1, -1).remove();
+                        getProdFilterPageList(totalPages, currentPage, paginationSize).forEach(item => {
+                            $("<li>").addClass("page-item")
+                                .addClass(item ? "current-page" : "disabled")
+                                .toggleClass("active", item === currentPage).append(
+                                    $("<a>").addClass("page-link").attr({
+                                        href: "javascript:void(0)"
+                                    }).text(item || "...")
+                                ).insertBefore("#next-page");
+                        });
+                        // Disable prev/next when at first/last page:
+                        $("#previous-page").toggleClass("disabled", currentPage === 1);
+                        $("#next-page").toggleClass("disabled", currentPage === totalPages);
+                        for (var i = 0; i < hiddenElems.length; i++) {
+                            hiddenElems[i].style.display = "none";
+                        }
+                        return true;
+                    }
+
+                    if (showedElems.length > 0) {
+                        // Include the prev/next buttons:
+                        $("#selector").append(
+                            $("<li>").addClass("page-item").attr({ id: "previous-page" }).append(
+                                $("<a>").addClass("page-link").attr({
+                                    href: "javascript:void(0)"
+                                }).text("Prev")
+                            ),
+                            $("<li>").addClass("page-item").attr({ id: "next-page" }).append(
+                                $("<a>").addClass("page-link").attr({
+                                    href: "javascript:void(0)"
+                                }).text("Next")
+                            )
+                        );
+                    }
+                    // Show the page links
+                    $("#addprods").show();
+                    prodfiltershowPage(1);
+
+                    // Use event delegation, as these items are recreated later    
+                    $(document).on("click", "#selector li.current-page:not(.active)", function () {
+                        return prodfiltershowPage(+$(this).text());
+                    });
+                    $("#next-page").on("click", function () {
+                        return prodfiltershowPage(currentPage + 1);
+                    });
+
+                    $("#previous-page").on("click", function () {
+                        return prodfiltershowPage(currentPage - 1);
+                    });
+                });
+
+                if (hiddenElems.length <= 0) {
+                    
+                    return;
+                }
+
+                for (var i = 0; i < hiddenElems.length; i++) {
+                    hiddenElems[i].style.display = "none";
+                }
+            }
+        }
+        
+        $(document).ready(function () {
+
+            if (link[0] == "?name") {
+                var res = $.parseJSON($.ajax({
+
+                    type: "POST",
+                    url: "/Home/getdiscount",
+                    data: { hash: link[2] },
+                    async: false
+
+                }).responseText);
+
+                /* $.post("/Home/getdiscount", { hash: link[2] })*/
+
+                //.done(function (res) {
+                if (res.stat == true) {
+                    window.top.document.title = "فروشگاه اینترنتی امروز" + "/" + res.prod[0].Titlee;
+
+                    $("#addprods").empty();
+                    $("#brands").empty();
+                    $("#colors").empty();
+                    var brands = [];
+                    var colors = [];
+                    var prices = [];
+                    for (var item in res.prod) {
+
+                        var spaces = res.prod[item].Name.replace(/ /g, "-");
+                        var percent = Math.round(((res.prod[item].MainPrice - res.prod[item].LowerPrice) / res.prod[item].MainPrice) * 100);
+                        var progress = Math.round((res.prod[item].DiscountSold / (res.prod[item].DiscountSold + res.prod[item].DiscQuantity)) * 100);
+                        $("#addprods").append(
+                            //'<div>' +
+                            //'<img src="/assets/img/3.jpg"/>' +
+                            //'</div>'
+                            '<div id="removedisc_' + res.prod[item].ProdUniCode+'" class= "addedoffprods col-xl-3 col-md-4 col-sm-6 ' + res.prod[item].ProdBrand + ' ' + res.prod[item].ProdColor + '" > ' +
+                            '<div class="flexible product-single">' +
+                            '<div class="product-title">' +
+                            '<small><span> ' + res.prod[item].ProdBrand + '</span ></small > ' +
+                            '<small><a> ' + res.prod[item].ProdUniCode + '</a ></small > ' +
+                            '<h4 style="height:120px"><a id="discname_' + res.prod[item].ProdUniCode+'" href = "http://emrooz.xyz/Home/PDetails/?name=' + spaces + '&id=' + res.prod[item].ProdUniCode + '&know=' + res.prod[item].discHashed + '" > ' + res.prod[item].Name + '</a ></h4 > ' +
+                            '</div>' +
+                            '<div class="product-thumb">' +
+                            '<a href="http://emrooz.xyz/Home/PDetails/?name=' + spaces + '&id=' + res.prod[item].ProdUniCode + '&know=' + res.prod[item].discHashed + '" ><img src="' + res.prod[item].ProductImage + '" alt="" /></a>' +
+                            '<div class="downsale"><span>-</span>' + percent + '%</div>' +
+                            //'<div class="product-quick-view">' +
+                            //'<a href="javascript:void(0);" data-toggle="modal" data-target="#quick-view">quick view</a>' +
+                            //'</div>' +
+                            '</div>' +
+                            '<div class="product-price-rating">' +
+                            '<div class="pull-left">'+
+                            '<span class="spanoffprice">' + res.prod[item].LowerPrice + '</span>' +
+                            '<del>' + res.prod[item].MainPrice + '</del > ' +
+                            '</div>' +
+                            '<div class="pull-right">' +
+                            '<span id="discexist_' + res.prod[item].ProdUniCode + '"></span>' +
+                            '</div>'+
+                            '</div>' +
+                            //'<div class="pull-right">' +
+                            //'<i class="fa fa-star-o"></i>' +
+                            //'<i class="fa fa-star-o"></i>' +
+                            //'<i class="fa fa-star-o"></i>' +
+                            //'<i class="fa fa-star-o"></i>' +
+                            //'<i class="fa fa-star-o"></i>' +
+                            //'<span class="rating-quantity">(0)</span>' +
+                            //'</div>' +
+                            '<div class="product-availability">' +
+                            '<div class="progress">' +
+                            '<div class="progress-bar" role="progressbar" aria-valuenow="' + progress + '" aria-valuemin="0" aria-valuemax="100" style="width:' + progress+'%; ">' +
+                            '</div>' +
+                            '</div>' +
+                            '<span>Already Sold: <span>' + res.prod[item].DiscountSold + '</span ></span > ' +
+                            '<span>Available: <span>' + res.prod[item].DiscQuantity+'</span ></span > ' +
+                            '</div>' +
+                            '<div class="example clock-wrapper">' +
+                            '<div id="' + res.prod[item].ProdUniCode + '" class="clock"></div>' +
+                            '</div>' +
+                            
+                            '</div>' +
+                            '</div>'
+                        )
+
+                        if (!brands.includes(res.prod[item].ProdBrand)) {
+                            brands.push(res.prod[item].ProdBrand);
+                        }
+                        if (!colors.includes(res.prod[item].ProdColor)) {
+                            colors.push(res.prod[item].ProdColor);
+                        }
+                        if (!prices.includes(res.prod[item].LowerPrice)) {
+                            prices.push(res.prod[item].LowerPrice);
+                        }
+                        if (res.prod[item].DiscQuantity <= 0) {
+                            document.getElementById("discexist_" + res.prod[item].ProdUniCode).textContent = "ناموجود";
+                            $("#removedisc_" + res.prod[item].ProdUniCode).addClass("disabledProduct");
+                            $("#removedisc_" + res.prod[item].ProdUniCode).parent().find(':input').each(function () {
+                                $(this).prop('disabled', true);
+                            });
+                        }
+                        var match = /\/Date\((\d+)\)\//.exec(res.prod[item].EndDateTime),
+                            num = match && parseInt(match[1], 10);
+                        var flipid = $(this).attr("id");
+
+                        var now = new Date().getTime();
+                        
+                        var distance = Math.floor((num - now) / 1000);
+
+                        var clock;
+                        if (distance <= 0) {
+                            $("#removedisc_" + res.prod[item].ProdUniCode).remove();
+                        }
+                        else {
+                            // Instantiate a counter
+                            clock = new FlipClock($("#" + res.prod[item].ProdUniCode), distance, {
+                                clockFace: 'DailyCounter',
+                                autoStart: true,
+                                countdown: true,
+                                callbacks: {
+
+                                    stop: function () {
+
+                                        window.location.reload();                                 
+                                    }
+                                }
+                            });
+                           
+                        }
+                       
+                    }
+                   
+                    for (var t = 0; t < brands.length; t++) {
+                        $("#brands").append(
+
+                            '<li class="alloffbrands">' +
+                            '<input type="checkbox" name="' + brands[t] + '" value="' + brands[t] + '" id="brandoff_' + brands[t] + '" />' +
+                            '<label for="brandoff_' + brands[t] + '">' + brands[t] + '</label > ' +
+                            '</li>'
+
+                        )
+                    }
+                    for (var r = 0; r < colors.length; r++) {
+                        $("#colors").append(
+
+                            '<li class="alloffcolors">' +
+                            '<input class="w" type="checkbox" name="' + colors[r] + '" value="' + colors[r] + '" id="coloroff_' + colors[r] + '" />' +
+                            '<label for="coloroff_' + colors[r] + '">' + colors[r] + '</label > ' +
+                            '</li>'
+
+                        )
+
+                    }
+
+
+                    $("#slider-range").slider({
+                        range: true,
+                        min: Math.min.apply(Math, prices),
+                        max: Math.max.apply(Math, prices),
+                        values: [Math.min.apply(Math, prices), Math.max.apply(Math, prices)],
+                        slide: function (event, ui) {
+                            $("#amount").val("$" + ui.values[0] + " - $" + ui.values[1]);
+                        }
+                    });
+                    $("#amount").val("$" + $("#slider-range").slider("values", 0) +
+                        " - $" + $("#slider-range").slider("values", 1));
+                }
+                else if (res.stat == false) {
+                    Swal.fire({
+                        title: '<strong>عملیات ناموفق</strong>',
+                        icon: 'error',
+                        html:
+                            res.prod
+                    });
+                }
+
+               
+                //$("#selector").empty();
+                //$("#selector").append('<ul id="pagin"></ul>');
+                //var pageCount = Math.ceil($(".addedoffprods").length / pagesize);
+                //for (var i = 0; i < pageCount; i++) {
+                //    $("#pagin").append('<li><a href="#">' + (i + 1) + '</a></li>');
+                //}
+                //$("#pagin li").first().find("a").addClass("current");
+                //showPage = function (page) {
+                //    $(".addedoffprods").hide();
+                //    $(".addedoffprods").each(function (n) {
+                //        if (n >= pagesize * (page - 1) && n < pagesize * page)
+                //            $(this).show();
+                //    });
+                //}
+                //showPage(1);
+
+                //$("#pagin li a").click(function () {
+                //    $("#pagin li a").removeClass("current");
+                //    $(this).addClass("current");
+                //    showPage(parseInt($(this).text()))
+                //});
+
+                function getDiscPageList(totalPages, page, maxLength) {
+                    if (maxLength < 5) throw "maxLength must be at least 5";
+
+                    function range(start, end) {
+                        return Array.from(Array(end - start + 1), (_, i) => i + start);
+                    }
+
+                    var sideWidth = maxLength < 9 ? 1 : 2;
+                    var leftWidth = (maxLength - sideWidth * 2 - 3) >> 1;
+                    var rightWidth = (maxLength - sideWidth * 2 - 2) >> 1;
+                    if (totalPages <= maxLength) {
+                        // no breaks in list
+                        return range(1, totalPages);
+                    }
+                    if (page <= maxLength - sideWidth - 1 - rightWidth) {
+                        // no break on left of page
+                        return range(1, maxLength - sideWidth - 1)
+                            .concat(0, range(totalPages - sideWidth + 1, totalPages));
+                    }
+                    if (page >= totalPages - sideWidth - 1 - rightWidth) {
+                        // no break on right of page
+                        return range(1, sideWidth)
+                            .concat(0, range(totalPages - sideWidth - 1 - rightWidth - leftWidth, totalPages));
+                    }
+                    // Breaks on both sides
+                    return range(1, sideWidth)
+                        .concat(0, range(page - leftWidth, page + rightWidth),
+                            0, range(totalPages - sideWidth + 1, totalPages));
+                }
+
+                // Below is an example use of the above function.
+                $(function () {
+                    // Number of items and limits the number of items per page
+                    var numberOfItems = $(".addedoffprods").length;
+                    var limitPerPage = 2;
+                    // Total pages rounded upwards
+                    var totalPages = Math.ceil(numberOfItems / limitPerPage);
+                    // Number of buttons at the top, not counting prev/next,
+                    // but including the dotted buttons.
+                    // Must be at least 5:
+                    var paginationSize = 7;
+                    var currentPage;
+
+                    function discshowPage(whichPage) {
+                        if (whichPage < 1 || whichPage > totalPages) return false;
+                        currentPage = whichPage;
+                        $(".addedoffprods").hide()
+                            .slice((currentPage - 1) * limitPerPage,
+                                currentPage * limitPerPage).show();
+                        // Replace the navigation items (not prev/next):            
+                        $("#selector li").slice(1, -1).remove();
+                        getDiscPageList(totalPages, currentPage, paginationSize).forEach(item => {
+                            $("<li>").addClass("page-item")
+                                .addClass(item ? "current-page" : "disabled")
+                                .toggleClass("active", item === currentPage).append(
+                                    $("<a>").addClass("page-link").attr({
+                                        href: "javascript:void(0)"
+                                    }).text(item || "...")
+                                ).insertBefore("#next-page");
+                        });
+                        // Disable prev/next when at first/last page:
+                        $("#previous-page").toggleClass("disabled", currentPage === 1);
+                        $("#next-page").toggleClass("disabled", currentPage === totalPages);
+                        return true;
+                    }
+
+                    // Include the prev/next buttons:
+                    $("#selector").append(
+                        $("<li>").addClass("page-item").attr({ id: "previous-page" }).append(
+                            $("<a>").addClass("page-link").attr({
+                                href: "javascript:void(0)"
+                            }).text("Prev")
+                        ),
+                        $("<li>").addClass("page-item").attr({ id: "next-page" }).append(
+                            $("<a>").addClass("page-link").attr({
+                                href: "javascript:void(0)"
+                            }).text("Next")
+                        )
+                    );
+                    // Show the page links
+                    $("#addprods").show();
+                    discshowPage(1);
+
+                    // Use event delegation, as these items are recreated later    
+                    $(document).on("click", "#selector li.current-page:not(.active)", function () {
+                        return discshowPage(+$(this).text());
+                    });
+                    $("#next-page").on("click", function () {
+                        return discshowPage(currentPage + 1);
+                    });
+
+                    $("#previous-page").on("click", function () {
+                        return discshowPage(currentPage - 1);
+                    });
+                });
+            }
+
+        })
+        if (link[0] == "?name") {
+            function filter() {
+                var brandCbs = document.querySelectorAll(".alloffbrands input[type='checkbox']");
+                var colorCbs = document.querySelectorAll(".alloffcolors input[type='checkbox']");
+                var filters = {
+                    chbrands: getClassOfCheckedCheckboxes(brandCbs),
+                    chcolors: getClassOfCheckedCheckboxes(colorCbs)
+                };
+
+                filterResults(filters);
+            }
+
+            function getClassOfCheckedCheckboxes(checkboxes) {
+                var classes = [];
+
+                if (checkboxes && checkboxes.length > 0) {
+                    for (var i = 0; i < checkboxes.length; i++) {
+                        var cb = checkboxes[i];
+
+                        if (cb.checked) {
+                            classes.push(cb.getAttribute("value"));
+                        }
+                    }
+                }
+
+                return classes;
+            }
+
+            function filterResults(filters) {
+                var rElems = document.querySelectorAll("div.allproducts>div.addedoffprods");
+                var rPrices = document.querySelectorAll("span.spanoffprice");
+                var hiddenElems = [];
+
+                if (!rElems || rElems.length <= 0) {
+                    return;
+                }
+
+                for (var i = 0; i < rElems.length; i++) {
+                    var el = rElems[i];
+                    var ep = rPrices[i].innerHTML;
+                    if (filters.chbrands.length > 0) {
+                        var isHidden = true;
+
+                        for (var j = 0; j < filters.chbrands.length; j++) {
+                            var filter = filters.chbrands[j];
+
+                            if (el.classList.contains(filter)) {
+                                isHidden = false;
+                                break;
+                            }
+                        }
+
+                        if (isHidden) {
+                            hiddenElems.push(el);
+                        }
+
+                    }
+
+                    if (filters.chcolors.length > 0) {
+                        var isHidden = true;
+
+                        for (var j = 0; j < filters.chcolors.length; j++) {
+                            var filter = filters.chcolors[j];
+
+                            if (el.classList.contains(filter)) {
+                                isHidden = false;
+                                break;
+                            }
+                        }
+
+                        if (isHidden) {
+                            hiddenElems.push(el);
+                        }
+
+                    }
+                    if (ep < $("#slider-range").slider("values", 0) || ep > $("#slider-range").slider("values", 1)) {
+                        hiddenElems.push(el);
+                    }
+
+                }
+                var showedElems = Object.values(rElems).filter(x => !Object.values(hiddenElems).includes(x));
+                
+                if (showedElems.length == 0) {
+                    $("#selector").empty();
+                }
+                //$("#selector").empty();
+                //$("#selector").append('<ul id="paginate"></ul>');
+                //for (var i = 0; i < rElems.length; i++) {
+                //    rElems[i].style.display = "none";
+                //}
+                //var pageCount = Math.ceil(showedElems.length / pagesize);
+                //alert(pageCount);
+                //for (var i = 0; i < pageCount; i++) {
+                //    $("#paginate").append('<li><a href="#">' + (i + 1) + '</a></li>');
+                //}
+                //$("#paginate li").first().find("a").addClass("current");
+                //showPage = function (page) {
+                //    $(".addedoffprods").hide();
+                //    for (var i = 0; i < showedElems.length; i++) {
+                //        if (i >= pagesize * (page - 1) && i < pagesize * page)
+                //            showedElems[i].style.display = "block";
+                //    }
+                //}
+                //showPage(1);
+
+                //$("#paginate li a").click(function () {
+                //    $("#paginate li a").removeClass("current");
+                //    $(this).addClass("current");
+                //    showPage(parseInt($(this).text()))
+                //});
+
+
+                function getDiscFilterPageList(totalPages, page, maxLength) {
+                    if (maxLength < 5) throw "maxLength must be at least 5";
+
+                    function range(start, end) {
+                        return Array.from(Array(end - start + 1), (_, i) => i + start);
+                    }
+
+                    var sideWidth = maxLength < 9 ? 1 : 2;
+                    var leftWidth = (maxLength - sideWidth * 2 - 3) >> 1;
+                    var rightWidth = (maxLength - sideWidth * 2 - 2) >> 1;
+                    if (totalPages <= maxLength) {
+                        // no breaks in list
+                        return range(1, totalPages);
+                    }
+                    if (page <= maxLength - sideWidth - 1 - rightWidth) {
+                        // no break on left of page
+                        return range(1, maxLength - sideWidth - 1)
+                            .concat(0, range(totalPages - sideWidth + 1, totalPages));
+                    }
+                    if (page >= totalPages - sideWidth - 1 - rightWidth) {
+                        // no break on right of page
+                        return range(1, sideWidth)
+                            .concat(0, range(totalPages - sideWidth - 1 - rightWidth - leftWidth, totalPages));
+                    }
+                    // Breaks on both sides
+                    return range(1, sideWidth)
+                        .concat(0, range(page - leftWidth, page + rightWidth),
+                            0, range(totalPages - sideWidth + 1, totalPages));
+                }
+
+                // Below is an example use of the above function.
+                $(function () {
+                    // Number of items and limits the number of items per page
+                    var numberOfItems = showedElems.length;
+                    var limitPerPage = 2;
+                    // Total pages rounded upwards
+                    var totalPages = Math.ceil(numberOfItems / limitPerPage);
+                    // Number of buttons at the top, not counting prev/next,
+                    // but including the dotted buttons.
+                    // Must be at least 5:
+                    var paginationSize = 7;
+                    var currentPage;
+
+                    function discfiltershowPage(whichPage) {
+                        
+                        if (whichPage < 1 || whichPage > totalPages) return false;
+                        currentPage = whichPage;
+                        $(showedElems).hide()
+                            .slice((currentPage - 1) * limitPerPage,
+                                currentPage * limitPerPage).show();
+                        // Replace the navigation items (not prev/next):            
+                        $("#selector li").slice(1, -1).remove();
+                        getDiscFilterPageList(totalPages, currentPage, paginationSize).forEach(item => {
+                            $("<li>").addClass("page-item")
+                                .addClass(item ? "current-page" : "disabled")
+                                .toggleClass("active", item === currentPage).append(
+                                    $("<a>").addClass("page-link").attr({
+                                        href: "javascript:void(0)"
+                                    }).text(item || "...")
+                                ).insertBefore("#next-page");
+                        });
+                        // Disable prev/next when at first/last page:
+                        $("#previous-page").toggleClass("disabled", currentPage === 1);
+                        $("#next-page").toggleClass("disabled", currentPage === totalPages);
+                        for (var i = 0; i < hiddenElems.length; i++) {
+                            hiddenElems[i].style.display = "none";
+                        }
+                        return true;
+                    }
+
+                    if (showedElems.length > 0) {
+                        // Include the prev/next buttons:
+                        $("#selector").append(
+                            $("<li>").addClass("page-item").attr({ id: "previous-page" }).append(
+                                $("<a>").addClass("page-link").attr({
+                                    href: "javascript:void(0)"
+                                }).text("Prev")
+                            ),
+                            $("<li>").addClass("page-item").attr({ id: "next-page" }).append(
+                                $("<a>").addClass("page-link").attr({
+                                    href: "javascript:void(0)"
+                                }).text("Next")
+                            )
+                        );
+                    }
+                    // Show the page links
+                    $("#addprods").show();
+                    discfiltershowPage(1);
+
+                    // Use event delegation, as these items are recreated later    
+                    $(document).on("click", "#selector li.current-page:not(.active)", function () {
+                        return discfiltershowPage(+$(this).text());
+                    });
+                    $("#next-page").on("click", function () {
+                        return discfiltershowPage(currentPage + 1);
+                    });
+
+                    $("#previous-page").on("click", function () {
+                        return discfiltershowPage(currentPage - 1);
+                    });
+
+                   
+                });
+
+                if (hiddenElems.length <= 0) {
+                    return;
+                }
+
+                for (var i = 0; i < hiddenElems.length; i++) {
+                    hiddenElems[i].style.display = "none";
+                }
+                
+            }
+
+        }
+
+        $(document).ready(function () {
+
+            if (link[0] == "?char1") {
+
+                $.ajax({
+                    url: '/Home/getoffprods',
+                    data: { hash: link[3] },
+                    async: false,
+                    success: (function (res) {
+                        if (res.stat == true) {
+                            window.top.document.title = "فروشگاه اینترنتی امروز" + "/" + res.prod[0].Categories + "/" + res.prod[0].subCategories + "/" + "تخفیف به مدت محدود";
+
+                            $("#addprods").empty();
+                            $("#brands").empty();
+                            $("#colors").empty();
+                            var brands = [];
+                            var colors = [];
+                            var prices = [];
+                            for (var item in res.prod) {
+
+                                var spaces = res.prod[item].OffName.replace(/ /g, "-");
+                                var percent = Math.round(((res.prod[item].OffMainPrice - res.prod[item].OffLowerPrice) / res.prod[item].OffMainPrice) * 100);
+                                var progress = Math.round((res.prod[item].OffSold / (res.prod[item].OffSold + res.prod[item].OffQuantity)) * 100);
+                                $("#addprods").append(
+                                    //'<div>' +
+                                    //'<img src="/assets/img/3.jpg"/>' +
+                                    //'</div>'
+                                    '<div class="offproducts col-xl-3 col-md-4 col-sm-6 ' + res.prod[item].OffProdBrand + ' ' + res.prod[item].OffProdColor + '">' +
+                                    '<div class="flexible product-single">' +
+                                    '<div class="product-title">' +
+                                    '<small><span> ' + res.prod[item].OffProdBrand + '</span ></small > ' +
+                                    '<small><a> ' + res.prod[item].OffProdCode + '</a ></small > ' +
+                                    '<h4 style="height:120px"><a href="http://emrooz.xyz/Home/PDetails/?char1=' + spaces + '&id=' + res.prod[item].OffProdCode + '&know=' + res.prod[item].OffSecHashed + '" > ' + res.prod[item].OffName + '</a ></h4 > ' +
+                                    '</div>' +
+                                    '<div class="product-thumb">' +
+                                    '<a href="http://emrooz.xyz/Home/PDetails/?char1=' + spaces + '&id=' + res.prod[item].OffProdCode + '&know=' + res.prod[item].OffSecHashed + '" ><img src="' + res.prod[item].OffProdImage + '" alt="" /></a>' +
+                                    '<div class="downsale"><span>-</span>' + percent + '%</div>' +
+                                    //'<div class="product-quick-view">' +
+                                    //'<a href="javascript:void(0);" data-toggle="modal" data-target="#quick-view">quick view</a>' +
+                                    //'</div>' +
+                                    '</div>' +
+                                    '<div class="product-price-rating">' +
+
+                                    '<span class="offproductsprice">' + res.prod[item].OffLowerPrice + '</span>' +
+                                    '<del>' + res.prod[item].OffMainPrice + '</del > ' +
+                                    '</div>' +
+                                    //'<div class="pull-right">' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<span class="rating-quantity">(0)</span>' +
+                                    //'</div>' +
+                                    '<div class="product-availability">' +
+                                    '<div class="progress">' +
+                                    '<div class="progress-bar" role="progressbar" aria-valuenow="' + progress + '" aria-valuemin="0" aria-valuemax="100" style="width:' + progress + '%;">' +
+                                    '</div>' +
+                                    '</div>' +
+                                    '<span>Already Sold: <span>' + res.prod[item].OffSold + '</span ></span > ' +
+                                    '<span>Available: <span>' + res.prod[item].OffQuantity + '</span ></span > ' +
+                                    '</div>' +
+                                    '<div class="example clock-wrapper">' +
+                                    '<div id="' + res.prod[item].OffProdCode + '" class="clock"></div>' +
+                                    '</div>' +
+                                    //'<div class="product-action">' +
+                                    //'<a href="javascript:void(0);" class="product-compare"><i class="ti-control-shuffle"></i></a>' +
+                                    //'<a href="javascript:void(0);" class="add-to-cart">Add to Cart</a>' +
+                                    //'<a href="javascript:void(0);" class="product-wishlist"><i class="ti-heart"></i></a>' +
+                                    //'</div>' +
+                                    '</div>' +
+                                    '</div>'
+                                )
+
+                                if (!brands.includes(res.prod[item].OffProdBrand)) {
+                                    brands.push(res.prod[item].OffProdBrand);
+                                }
+                                if (!colors.includes(res.prod[item].OffProdColor)) {
+                                    colors.push(res.prod[item].OffProdColor);
+                                }
+                                if (!prices.includes(res.prod[item].OffLowerPrice)) {
+                                    prices.push(res.prod[item].OffLowerPrice);
+                                }
+                                if (res.prod[item].OffEndTime != null) {
+                                    var match = /\/Date\((\d+)\)\//.exec(res.prod[item].OffEndTime),
+                                        num = match && parseInt(match[1], 10);
+                                    var flipid = $(this).attr("id");
+
+                                    var now = new Date().getTime();
+                                    
+                                    var distance = Math.floor((num - now) / 1000);
+
+                                    var clock;
+                                    // Instantiate a counter
+                                    clock = new FlipClock($("#" + res.prod[item].OffProdCode), distance, {
+                                        clockFace: 'DailyCounter',
+                                        autoStart: true,
+                                        countdown: true,
+                                        callbacks: {
+
+                                            stop: function () {
+                                                window.location.reload();
+                                            }
+                                        }
+                                    });
+                                }
+                            }
+
+
+                            for (var t = 0; t < brands.length; t++) {
+                                $("#brands").append(
+
+                                    '<li class="offproductsbrands">' +
+                                    '<input type="checkbox" name="' + brands[t] + '" value="' + brands[t] + '" id="brandoffproducts_' + brands[t] + '" />' +
+                                    '<label for="brandoffproducts_' + brands[t] + '">' + brands[t] + '</label > ' +
+                                    '</li>'
+
+                                )
+                            }
+                            for (var r = 0; r < colors.length; r++) {
+                                $("#colors").append(
+
+                                    '<li class="offproductscolors">' +
+                                    '<input class="w" type="checkbox" name="' + colors[r] + '" value="' + colors[r] + '" id="coloroffproducts_' + colors[r] + '" />' +
+                                    '<label for="coloroffproducts_' + colors[r] + '">' + colors[r] + '</label > ' +
+                                    '</li>'
+
+                                )
+
+                            }
+
+
+                            $("#slider-range").slider({
+                                range: true,
+                                min: Math.min.apply(Math, prices),
+                                max: Math.max.apply(Math, prices),
+                                values: [Math.min.apply(Math, prices), Math.max.apply(Math, prices)],
+                                slide: function (event, ui) {
+                                    $("#amount").val("$" + ui.values[0] + " - $" + ui.values[1]);
+                                }
+                            });
+                            $("#amount").val("$" + $("#slider-range").slider("values", 0) +
+                                " - $" + $("#slider-range").slider("values", 1));
+                        }
+                        else if (res.stat == false) {
+                            Swal.fire({
+                                title: '<strong>عملیات ناموفق</strong>',
+                                icon: 'error',
+                                html:
+                                    res.prod
+                            });
+                        }
+
+                    }),
+                    error: function () {
+
+                    },
+                    complete: function () {
+
+                    }
+
+                })
+                //$("#selector").empty();
+                //$("#selector").append('<ul id="pagin"></ul>');
+                //var pageCount = Math.ceil($(".offproducts").length / pagesize);
+                //for (var i = 0; i < pageCount; i++) {
+                //    $("#pagin").append('<li><a href="#">' + (i + 1) + '</a></li>');
+                //}
+                //$("#pagin li").first().find("a").addClass("current");
+                //showPage = function (page) {
+                //    $(".offproducts").hide();
+                //    $(".offproducts").each(function (n) {
+                //        if (n >= pagesize * (page - 1) && n < pagesize * page)
+                //            $(this).show();
+                //    });
+                //}
+                //showPage(1);
+
+                //$("#pagin li a").click(function () {
+                //    $("#pagin li a").removeClass("current");
+                //    $(this).addClass("current");
+                //    showPage(parseInt($(this).text()))
+                //});
+
+                function getOffPageList(totalPages, page, maxLength) {
+                    if (maxLength < 5) throw "maxLength must be at least 5";
+
+                    function range(start, end) {
+                        return Array.from(Array(end - start + 1), (_, i) => i + start);
+                    }
+
+                    var sideWidth = maxLength < 9 ? 1 : 2;
+                    var leftWidth = (maxLength - sideWidth * 2 - 3) >> 1;
+                    var rightWidth = (maxLength - sideWidth * 2 - 2) >> 1;
+                    if (totalPages <= maxLength) {
+                        // no breaks in list
+                        return range(1, totalPages);
+                    }
+                    if (page <= maxLength - sideWidth - 1 - rightWidth) {
+                        // no break on left of page
+                        return range(1, maxLength - sideWidth - 1)
+                            .concat(0, range(totalPages - sideWidth + 1, totalPages));
+                    }
+                    if (page >= totalPages - sideWidth - 1 - rightWidth) {
+                        // no break on right of page
+                        return range(1, sideWidth)
+                            .concat(0, range(totalPages - sideWidth - 1 - rightWidth - leftWidth, totalPages));
+                    }
+                    // Breaks on both sides
+                    return range(1, sideWidth)
+                        .concat(0, range(page - leftWidth, page + rightWidth),
+                            0, range(totalPages - sideWidth + 1, totalPages));
+                }
+
+                // Below is an example use of the above function.
+                $(function () {
+                    // Number of items and limits the number of items per page
+                    var numberOfItems = $(".offproducts").length;
+                    var limitPerPage = 1;
+                    // Total pages rounded upwards
+                    var totalPages = Math.ceil(numberOfItems / limitPerPage);
+                    // Number of buttons at the top, not counting prev/next,
+                    // but including the dotted buttons.
+                    // Must be at least 5:
+                    var paginationSize = 7;
+                    var currentPage;
+
+                    function offshowPage(whichPage) {
+                        if (whichPage < 1 || whichPage > totalPages) return false;
+                        currentPage = whichPage;
+                        $(".offproducts").hide()
+                            .slice((currentPage - 1) * limitPerPage,
+                                currentPage * limitPerPage).show();
+                        // Replace the navigation items (not prev/next):            
+                        $("#selector li").slice(1, -1).remove();
+                        getOffPageList(totalPages, currentPage, paginationSize).forEach(item => {
+                            $("<li>").addClass("page-item")
+                                .addClass(item ? "current-page" : "disabled")
+                                .toggleClass("active", item === currentPage).append(
+                                    $("<a>").addClass("page-link").attr({
+                                        href: "javascript:void(0)"
+                                    }).text(item || "...")
+                                ).insertBefore("#next-page");
+                        });
+                        // Disable prev/next when at first/last page:
+                        $("#previous-page").toggleClass("disabled", currentPage === 1);
+                        $("#next-page").toggleClass("disabled", currentPage === totalPages);
+                        return true;
+                    }
+
+                    // Include the prev/next buttons:
+                    $("#selector").append(
+                        $("<li>").addClass("page-item").attr({ id: "previous-page" }).append(
+                            $("<a>").addClass("page-link").attr({
+                                href: "javascript:void(0)"
+                            }).text("Prev")
+                        ),
+                        $("<li>").addClass("page-item").attr({ id: "next-page" }).append(
+                            $("<a>").addClass("page-link").attr({
+                                href: "javascript:void(0)"
+                            }).text("Next")
+                        )
+                    );
+                    // Show the page links
+                    $("#addprods").show();
+                    offshowPage(1);
+
+                    // Use event delegation, as these items are recreated later    
+                    $(document).on("click", "#selector li.current-page:not(.active)", function () {
+                        return offshowPage(+$(this).text());
+                    });
+                    $("#next-page").on("click", function () {
+                        return offshowPage(currentPage + 1);
+                    });
+
+                    $("#previous-page").on("click", function () {
+                        return offshowPage(currentPage - 1);
+                    });
+                });
+            }
+        })
+
+        if (link[0] == "?char1") {
+            function filter() {
+                var brandCbs = document.querySelectorAll(".offproductsbrands input[type='checkbox']");
+                var colorCbs = document.querySelectorAll(".offproductscolors input[type='checkbox']");
+                var filters = {
+                    chbrands: getClassOfCheckedCheckboxes(brandCbs),
+                    chcolors: getClassOfCheckedCheckboxes(colorCbs)
+                };
+
+                filterResults(filters);
+            }
+
+            function getClassOfCheckedCheckboxes(checkboxes) {
+                var classes = [];
+
+                if (checkboxes && checkboxes.length > 0) {
+                    for (var i = 0; i < checkboxes.length; i++) {
+                        var cb = checkboxes[i];
+
+                        if (cb.checked) {
+                            classes.push(cb.getAttribute("value"));
+                        }
+                    }
+                }
+
+                return classes;
+            }
+
+            function filterResults(filters) {
+                var rElems = document.querySelectorAll("div.allproducts>div.offproducts");
+                var rPrices = document.querySelectorAll("span.offproductsprice");
+                var hiddenElems = [];
+
+                if (!rElems || rElems.length <= 0) {
+                    return;
+                }
+
+                for (var i = 0; i < rElems.length; i++) {
+                    var el = rElems[i];
+                    var ep = rPrices[i].innerHTML;
+                    if (filters.chbrands.length > 0) {
+                        var isHidden = true;
+
+                        for (var j = 0; j < filters.chbrands.length; j++) {
+                            var filter = filters.chbrands[j];
+
+                            if (el.classList.contains(filter)) {
+                                isHidden = false;
+                                break;
+                            }
+                        }
+
+                        if (isHidden) {
+                            hiddenElems.push(el);
+                        }
+                    }
+
+                    if (filters.chcolors.length > 0) {
+                        var isHidden = true;
+
+                        for (var j = 0; j < filters.chcolors.length; j++) {
+                            var filter = filters.chcolors[j];
+
+                            if (el.classList.contains(filter)) {
+                                isHidden = false;
+                                break;
+                            }
+                        }
+
+                        if (isHidden) {
+                            hiddenElems.push(el);
+                        }
+                    }
+                    if (ep < $("#slider-range").slider("values", 0) || ep > $("#slider-range").slider("values", 1)) {
+                        hiddenElems.push(el);
+                    }
+                }
+                var showedElems = Object.values(rElems).filter(x => !Object.values(hiddenElems).includes(x));
+                
+                if (showedElems.length == 0) {
+                    $("#selector").empty();
+                }
+                //$("#selector").empty();
+                //$("#selector").append('<ul id="paginate"></ul>');
+                //for (var i = 0; i < rElems.length; i++) {
+                //    rElems[i].style.display = "none";
+                //}
+                //var pageCount = Math.ceil(showedElems.length / pagesize);
+                //alert(pageCount);
+                //for (var i = 0; i < pageCount; i++) {
+                //    $("#paginate").append('<li><a href="#">' + (i + 1) + '</a></li>');
+                //}
+                //$("#paginate li").first().find("a").addClass("current");
+                //showPage = function (page) {
+                //    $(".addedprods").hide();
+                //    for (var i = 0; i < showedElems.length; i++) {
+                //        if (i >= pagesize * (page - 1) && i < pagesize * page)
+                //            showedElems[i].style.display = "block";
+                //    }
+                //}
+                //showPage(1);
+
+                //$("#paginate li a").click(function () {
+                //    $("#paginate li a").removeClass("current");
+                //    $(this).addClass("current");
+                //    showPage(parseInt($(this).text()))
+                //});
+
+
+                function getOffFilterPageList(totalPages, page, maxLength) {
+                    if (maxLength < 5) throw "maxLength must be at least 5";
+
+                    function range(start, end) {
+                        return Array.from(Array(end - start + 1), (_, i) => i + start);
+                    }
+
+                    var sideWidth = maxLength < 9 ? 1 : 2;
+                    var leftWidth = (maxLength - sideWidth * 2 - 3) >> 1;
+                    var rightWidth = (maxLength - sideWidth * 2 - 2) >> 1;
+                    if (totalPages <= maxLength) {
+                        // no breaks in list
+                        return range(1, totalPages);
+                    }
+                    if (page <= maxLength - sideWidth - 1 - rightWidth) {
+                        // no break on left of page
+                        return range(1, maxLength - sideWidth - 1)
+                            .concat(0, range(totalPages - sideWidth + 1, totalPages));
+                    }
+                    if (page >= totalPages - sideWidth - 1 - rightWidth) {
+                        // no break on right of page
+                        return range(1, sideWidth)
+                            .concat(0, range(totalPages - sideWidth - 1 - rightWidth - leftWidth, totalPages));
+                    }
+                    // Breaks on both sides
+                    return range(1, sideWidth)
+                        .concat(0, range(page - leftWidth, page + rightWidth),
+                            0, range(totalPages - sideWidth + 1, totalPages));
+                }
+
+                // Below is an example use of the above function.
+                $(function () {
+                    // Number of items and limits the number of items per page
+                    var numberOfItems = showedElems.length;
+                    var limitPerPage = 1;
+                    // Total pages rounded upwards
+                    var totalPages = Math.ceil(numberOfItems / limitPerPage);
+                    // Number of buttons at the top, not counting prev/next,
+                    // but including the dotted buttons.
+                    // Must be at least 5:
+                    var paginationSize = 7;
+                    var currentPage;
+
+                    function offfiltershowPage(whichPage) {
+                        if (whichPage < 1 || whichPage > totalPages) return false;
+                        currentPage = whichPage;
+                        $(showedElems).hide()
+                            .slice((currentPage - 1) * limitPerPage,
+                                currentPage * limitPerPage).show();
+                        // Replace the navigation items (not prev/next):            
+                        $("#selector li").slice(1, -1).remove();
+                        getOffFilterPageList(totalPages, currentPage, paginationSize).forEach(item => {
+                            $("<li>").addClass("page-item")
+                                .addClass(item ? "current-page" : "disabled")
+                                .toggleClass("active", item === currentPage).append(
+                                    $("<a>").addClass("page-link").attr({
+                                        href: "javascript:void(0)"
+                                    }).text(item || "...")
+                                ).insertBefore("#next-page");
+                        });
+                        // Disable prev/next when at first/last page:
+                        $("#previous-page").toggleClass("disabled", currentPage === 1);
+                        $("#next-page").toggleClass("disabled", currentPage === totalPages);
+                        for (var i = 0; i < hiddenElems.length; i++) {
+                            hiddenElems[i].style.display = "none";
+                        }
+                        return true;
+                    }
+
+                    if (showedElems.length > 0) {
+                        // Include the prev/next buttons:
+                        $("#selector").append(
+                            $("<li>").addClass("page-item").attr({ id: "previous-page" }).append(
+                                $("<a>").addClass("page-link").attr({
+                                    href: "javascript:void(0)"
+                                }).text("Prev")
+                            ),
+                            $("<li>").addClass("page-item").attr({ id: "next-page" }).append(
+                                $("<a>").addClass("page-link").attr({
+                                    href: "javascript:void(0)"
+                                }).text("Next")
+                            )
+                        );
+                    }
+                    // Show the page links
+                    $("#addprods").show();
+                    offfiltershowPage(1);
+
+                    // Use event delegation, as these items are recreated later    
+                    $(document).on("click", "#selector li.current-page:not(.active)", function () {
+                        return offfiltershowPage(+$(this).text());
+                    });
+                    $("#next-page").on("click", function () {
+                        return offfiltershowPage(currentPage + 1);
+                    });
+
+                    $("#previous-page").on("click", function () {
+                        return offfiltershowPage(currentPage - 1);
+                    });
+                });
+
+                if (hiddenElems.length <= 0) {
+
+                    return;
+                }
+
+                for (var i = 0; i < hiddenElems.length; i++) {
+                    hiddenElems[i].style.display = "none";
+                }
+            
+            }
+
+        }
+        $(document).ready(function () {
+
+            if (link[0] == "?event") {
+
+                $.post("/Home/getdisclist", { hash: link[3], des: event })
+
+                    .done(function (res) {
+                        if (res.stat == true) {
+                            window.top.document.title = "فروشگاه اینترنتی امروز" + "/" + res.prod[0].Titlee;
+
+                            $("#addprods").empty();
+                            $("#brands").empty();
+                            $("#colors").empty();
+                            var brands = [];
+                            var colors = [];
+                            var prices = [];
+                            for (var item in res.prod) {
+
+                                var spaces = res.prod[item].Name.replace(/ /g, "-");
+                                var percent = Math.round(((res.prod[item].MainPrice - res.prod[item].LowerPrice) / res.prod[item].MainPrice) * 100);
+                                var progress = Math.round((res.prod[item].DiscountSold / (res.prod[item].DiscountSold + res.prod[item].DiscQuantity)) * 100);
+                                $("#addprods").append(
+                                    //'<div>' +
+                                    //'<img src="/assets/img/3.jpg"/>' +
+                                    //'</div>'
+                                    '<div class="addeddiscproducts col-xl-3 col-md-4 col-sm-6 ' + res.prod[item].ProdBrand + ' ' + res.prod[item].ProdColor + '">' +
+                                    '<div class="flexible product-single">' +
+                                    '<div class="product-title">' +
+                                    '<small><span> ' + res.prod[item].ProdBrand + '</span ></small > ' +
+                                    '<small><a> ' + res.prod[item].ProdUniCode + '</a ></small > ' +
+                                    '<h4 style="height:120px"><a href="http://emrooz.xyz/Home/PDetails/?char1=' + spaces + '&id=' + res.prod[item].ProdUniCode + '&know=' + res.prod[item].discHashed + '" > ' + res.prod[item].Name + '</a ></h4 > ' +
+                                    '</div>' +
+                                    '<div class="product-thumb">' +
+                                    '<a href="http://emrooz.xyz/Home/PDetails/?char1=' + spaces + '&id=' + res.prod[item].ProdUniCode + '&know=' + res.prod[item].discHashed + '" ><img src="' + res.prod[item].ProductImage + '" alt="" /></a>' +
+                                    '<div class="downsale"><span>-</span>' + percent + '%</div>' +
+                                    //'<div class="product-quick-view">' +
+                                    //'<a href="javascript:void(0);" data-toggle="modal" data-target="#quick-view">quick view</a>' +
+                                    //'</div>' +
+                                    '</div>' +
+                                    '<div class="product-price-rating">' +
+
+                                    '<span class="discproductsprice">' + res.prod[item].LowerPrice + '</span>' +
+                                    '<del>' + res.prod[item].MainPrice + '</del > ' +
+                                    '</div>' +
+                                    //'<div class="pull-right">' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<span class="rating-quantity">(0)</span>' +
+                                    //'</div>' +
+                                    '<div class="product-availability">' +
+                                    '<div class="progress">' +
+                                    '<div class="progress-bar" role="progressbar" aria-valuenow="' + progress + '" aria-valuemin="0" aria-valuemax="100" style="width:' + progress + '%;">' +
+                                    '</div>' +
+                                    '</div>' +
+                                    '<span>Already Sold: <span>' + res.prod[item].DiscountSold + '</span ></span > ' +
+                                    '<span>Available: <span>' + res.prod[item].DiscQuantity + '</span ></span > ' +
+                                    '</div>' +
+                                    '<div class="example clock-wrapper">' +
+                                    '<div id="disclist_' + res.prod[item].ProdUniCode + '" class="clock"></div>' +
+                                    '</div>' +
+                                    //'<div class="product-action">' +
+                                    //'<a href="javascript:void(0);" class="product-compare"><i class="ti-control-shuffle"></i></a>' +
+                                    //'<a href="javascript:void(0);" class="add-to-cart">Add to Cart</a>' +
+                                    //'<a href="javascript:void(0);" class="product-wishlist"><i class="ti-heart"></i></a>' +
+                                    //'</div>' +
+                                    '</div>' +
+                                    '</div>'
+                                )
+
+                                if (!brands.includes(res.prod[item].ProdBrand)) {
+                                    brands.push(res.prod[item].ProdBrand);
+                                }
+                                if (!colors.includes(res.prod[item].ProdColor)) {
+                                    colors.push(res.prod[item].ProdColor);
+                                }
+                                if (!prices.includes(res.prod[item].LowerPrice)) {
+                                    prices.push(res.prod[item].LowerPrice);
+                                }
+                                var match = /\/Date\((\d+)\)\//.exec(res.prod[item].EndDateTime),
+                                    num = match && parseInt(match[1], 10);
+                                var flipid = $(this).attr("id");
+                                //var countdown = parseInt( res.prod[item].EndDateTime);
+                                
+                                var now = new Date().getTime();
+                               
+                                var distance = Math.floor((num - now) / 1000);
+
+                                var clock;
+                                // Instantiate a counter
+                                clock = new FlipClock($("#disclist_" + res.prod[item].ProdUniCode), distance, {
+                                    clockFace: 'DailyCounter',
+                                    autoStart: true,
+                                    countdown: true,
+                                    callbacks: {
+
+                                        stop: function () {
+                                            window.location.reload();
+                                        }
+                                    }
+                                });
+
+                            }
+
+
+                            for (var t = 0; t < brands.length; t++) {
+                                $("#brands").append(
+
+                                    '<li class="disclistproductsbrands">' +
+                                    '<input type="checkbox" name="' + brands[t] + '" value="' + brands[t] + '" id="branddisclistproducts_' + brands[t] + '" />' +
+                                    '<label for="branddisclistproducts_' + brands[t] + '">' + brands[t] + '</label > ' +
+                                    '</li>'
+
+                                )
+                            }
+                            for (var r = 0; r < colors.length; r++) {
+                                $("#colors").append(
+
+                                    '<li class="disclistproductscolors">' +
+                                    '<input class="w" type="checkbox" name="' + colors[r] + '" value="' + colors[r] + '" id="colordisclistproducts_' + colors[r] + '" />' +
+                                    '<label for="colordisclistproducts_' + colors[r] + '">' + colors[r] + '</label > ' +
+                                    '</li>'
+
+                                )
+
+                            }
+
+
+                            $("#slider-range").slider({
+                                range: true,
+                                min: Math.min.apply(Math, prices),
+                                max: Math.max.apply(Math, prices),
+                                values: [Math.min.apply(Math, prices), Math.max.apply(Math, prices)],
+                                slide: function (event, ui) {
+                                    $("#amount").val("$" + ui.values[0] + " - $" + ui.values[1]);
+                                }
+                            });
+                            $("#amount").val("$" + $("#slider-range").slider("values", 0) +
+                                " - $" + $("#slider-range").slider("values", 1));
+                        }
+                        else if (res.stat == false) {
+                            Swal.fire({
+                                title: '<strong>عملیات ناموفق</strong>',
+                                icon: 'error',
+                                html:
+                                    res.prod
+                            });
+                        }
+
+                    })
+
+                    .fail(function () {
+
+                    })
+
+                    .always(function () {
+
+                    });
+            }
+        })
+        if (link[0] == "?event") {
+            function filter() {
+                var brandCbs = document.querySelectorAll(".disclistproductsbrands input[type='checkbox']");
+                var colorCbs = document.querySelectorAll(".disclistproductscolors input[type='checkbox']");
+                var filters = {
+                    chbrands: getClassOfCheckedCheckboxes(brandCbs),
+                    chcolors: getClassOfCheckedCheckboxes(colorCbs)
+                };
+
+                filterResults(filters);
+            }
+
+            function getClassOfCheckedCheckboxes(checkboxes) {
+                var classes = [];
+
+                if (checkboxes && checkboxes.length > 0) {
+                    for (var i = 0; i < checkboxes.length; i++) {
+                        var cb = checkboxes[i];
+
+                        if (cb.checked) {
+                            classes.push(cb.getAttribute("value"));
+                        }
+                    }
+                }
+
+                return classes;
+            }
+
+            function filterResults(filters) {
+                var rElems = document.querySelectorAll("div.allproducts>div.addeddiscproducts");
+                var rPrices = document.querySelectorAll("span.discproductsprice");
+                var hiddenElems = [];
+
+                if (!rElems || rElems.length <= 0) {
+                    return;
+                }
+
+                for (var i = 0; i < rElems.length; i++) {
+                    var el = rElems[i];
+                    var ep = rPrices[i].innerHTML;
+                    if (filters.chbrands.length > 0) {
+                        var isHidden = true;
+
+                        for (var j = 0; j < filters.chbrands.length; j++) {
+                            var filter = filters.chbrands[j];
+
+                            if (el.classList.contains(filter)) {
+                                isHidden = false;
+                                break;
+                            }
+                        }
+
+                        if (isHidden) {
+                            hiddenElems.push(el);
+                        }
+                    }
+
+                    if (filters.chcolors.length > 0) {
+                        var isHidden = true;
+
+                        for (var j = 0; j < filters.chcolors.length; j++) {
+                            var filter = filters.chcolors[j];
+
+                            if (el.classList.contains(filter)) {
+                                isHidden = false;
+                                break;
+                            }
+                        }
+
+                        if (isHidden) {
+                            hiddenElems.push(el);
+                        }
+                    }
+                    if (ep < $("#slider-range").slider("values", 0) || ep > $("#slider-range").slider("values", 1)) {
+                        hiddenElems.push(el);
+                    }
+                }
+
+                for (var i = 0; i < rElems.length; i++) {
+                    rElems[i].style.display = "block";
+                }
+
+                if (hiddenElems.length <= 0) {
+                    return;
+                }
+
+                for (var i = 0; i < hiddenElems.length; i++) {
+                    hiddenElems[i].style.display = "none";
+                }
+            }
+
+        }
+        $(document).ready(function () {
+
+            if (link[0] == "?prod1") {
+
+                $.post("/Home/offprodslist", { hash: link[3] })
+
+                    .done(function (res) {
+                        if (res.stat == true) {
+                            window.top.document.title = "فروشگاه اینترنتی امروز" + "/" + res.prod[0].Categories + "/" + res.prod[0].subCategories + "/" + "تخفیف به مدت محدود";
+
+                            $("#addprods").empty();
+                            $("#brands").empty();
+                            $("#colors").empty();
+                            var brands = [];
+                            var colors = [];
+                            var prices = [];
+                            for (var item in res.prod) {
+
+                                var spaces = res.prod[item].OffName.replace(/ /g, "-");
+                                var percent = Math.round(((res.prod[item].OffMainPrice - res.prod[item].OffLowerPrice) / res.prod[item].OffMainPrice) * 100);
+                                var progress = Math.round((res.prod[item].OffSold / (res.prod[item].OffSold + res.prod[item].OffQuantity)) * 100);
+                                $("#addprods").append(
+                                    //'<div>' +
+                                    //'<img src="/assets/img/3.jpg"/>' +
+                                    //'</div>'
+                                    '<div class="offlistproducts col-xl-3 col-md-4 col-sm-6 ' + res.prod[item].OffProdBrand + ' ' + res.prod[item].OffProdColor + '">' +
+                                    '<div class="flexible product-single">' +
+                                    '<div class="product-title">' +
+                                    '<small><span> ' + res.prod[item].OffProdBrand + '</span ></small > ' +
+                                    '<small><a> ' + res.prod[item].OffProdCode + '</a ></small > ' +
+                                    '<h4 style="height:120px"><a href="http://emrooz.xyz/Home/PDetails/?char1=' + spaces + '&id=' + res.prod[item].OffProdCode + '&know=' + res.prod[item].OffSecHashed + '" > ' + res.prod[item].OffName + '</a ></h4 > ' +
+                                    '</div>' +
+                                    '<div class="product-thumb">' +
+                                    '<a href="http://emrooz.xyz/Home/PDetails/?char1=' + spaces + '&id=' + res.prod[item].OffProdCode + '&know=' + res.prod[item].OffSecHashed + '" ><img src="' + res.prod[item].OffProdImage + '" alt="" /></a>' +
+                                    '<div class="downsale"><span>-</span>' + percent + '%</div>' +
+                                    //'<div class="product-quick-view">' +
+                                    //'<a href="javascript:void(0);" data-toggle="modal" data-target="#quick-view">quick view</a>' +
+                                    //'</div>' +
+                                    '</div>' +
+                                    '<div class="product-price-rating">' +
+
+                                    '<span class="offlistproductsprice">' + res.prod[item].OffLowerPrice + '</span>' +
+                                    '<del>' + res.prod[item].OffMainPrice + '</del > ' +
+                                    '</div>' +
+                                    //'<div class="pull-right">' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<span class="rating-quantity">(0)</span>' +
+                                    //'</div>' +
+                                    '<div class="product-availability">' +
+                                    '<div class="progress">' +
+                                    '<div class="progress-bar" role="progressbar" aria-valuenow="' + progress + '" aria-valuemin="0" aria-valuemax="100" style="width:' + progress + '%;">' +
+                                    '</div>' +
+                                    '</div>' +
+                                    '<span>Already Sold: <span>' + res.prod[item].OffSold + '</span ></span > ' +
+                                    '<span>Available: <span>' + res.prod[item].OffQuantity + '</span ></span > ' +
+                                    '</div>' +
+                                    '<div class="example clock-wrapper">' +
+                                    '<div id="' + res.prod[item].OffProdCode + '" class="clock"></div>' +
+                                    '</div>' +
+                                    //'<div class="product-action">' +
+                                    //'<a href="javascript:void(0);" class="product-compare"><i class="ti-control-shuffle"></i></a>' +
+                                    //'<a href="javascript:void(0);" class="add-to-cart">Add to Cart</a>' +
+                                    //'<a href="javascript:void(0);" class="product-wishlist"><i class="ti-heart"></i></a>' +
+                                    //'</div>' +
+                                    '</div>' +
+                                    '</div>'
+                                )
+
+                                if (!brands.includes(res.prod[item].OffProdBrand)) {
+                                    brands.push(res.prod[item].OffProdBrand);
+                                }
+                                if (!colors.includes(res.prod[item].OffProdColor)) {
+                                    colors.push(res.prod[item].OffProdColor);
+                                }
+                                if (!prices.includes(res.prod[item].OffLowerPrice)) {
+                                    prices.push(res.prod[item].OffLowerPrice);
+                                }
+                                if (res.prod[item].OffEndTime != null) {
+                                    var match = /\/Date\((\d+)\)\//.exec(res.prod[item].OffEndTime),
+                                        num = match && parseInt(match[1], 10);
+                                    var flipid = $(this).attr("id");
+
+                                    var now = new Date().getTime();
+                                    
+                                    var distance = Math.floor((num - now) / 1000);
+
+                                    var clock;
+                                    // Instantiate a counter
+                                    clock = new FlipClock($("#" + res.prod[item].OffProdCode), distance, {
+                                        clockFace: 'DailyCounter',
+                                        autoStart: true,
+                                        countdown: true,
+                                        callbacks: {
+
+                                            stop: function () {
+                                                window.location.reload();
+                                            }
+                                        }
+                                    });
+                                }
+                            }
+
+
+                            for (var t = 0; t < brands.length; t++) {
+                                $("#brands").append(
+
+                                    '<li class="offlistproductsbrands">' +
+                                    '<input type="checkbox" name="' + brands[t] + '" value="' + brands[t] + '" id="brandofflistproducts_' + brands[t] + '" />' +
+                                    '<label for="brandofflistproducts_' + brands[t] + '">' + brands[t] + '</label > ' +
+                                    '</li>'
+
+                                )
+                            }
+                            for (var r = 0; r < colors.length; r++) {
+                                $("#colors").append(
+
+                                    '<li class="offlistproductscolors">' +
+                                    '<input class="w" type="checkbox" name="' + colors[r] + '" value="' + colors[r] + '" id="colorofflistproducts_' + colors[r] + '" />' +
+                                    '<label for="colorofflistproducts_' + colors[r] + '">' + colors[r] + '</label > ' +
+                                    '</li>'
+
+                                )
+
+                            }
+
+
+                            $("#slider-range").slider({
+                                range: true,
+                                min: Math.min.apply(Math, prices),
+                                max: Math.max.apply(Math, prices),
+                                values: [Math.min.apply(Math, prices), Math.max.apply(Math, prices)],
+                                slide: function (event, ui) {
+                                    $("#amount").val("$" + ui.values[0] + " - $" + ui.values[1]);
+                                }
+                            });
+                            $("#amount").val("$" + $("#slider-range").slider("values", 0) +
+                                " - $" + $("#slider-range").slider("values", 1));
+                        }
+                        else if (res.stat == false) {
+                            Swal.fire({
+                                title: '<strong>عملیات ناموفق</strong>',
+                                icon: 'error',
+                                html:
+                                    res.prod
+                            });
+                        }
+
+                    })
+
+                    .fail(function () {
+
+                    })
+
+                    .always(function () {
+
+                    });
+            }
+        })
+        if (link[0] == "?prod1") {
+            function filter() {
+                var brandCbs = document.querySelectorAll(".offlistproductsbrands input[type='checkbox']");
+                var colorCbs = document.querySelectorAll(".offlistproductscolors input[type='checkbox']");
+                var filters = {
+                    chbrands: getClassOfCheckedCheckboxes(brandCbs),
+                    chcolors: getClassOfCheckedCheckboxes(colorCbs)
+                };
+
+                filterResults(filters);
+            }
+
+            function getClassOfCheckedCheckboxes(checkboxes) {
+                var classes = [];
+
+                if (checkboxes && checkboxes.length > 0) {
+                    for (var i = 0; i < checkboxes.length; i++) {
+                        var cb = checkboxes[i];
+
+                        if (cb.checked) {
+                            classes.push(cb.getAttribute("value"));
+                        }
+                    }
+                }
+
+                return classes;
+            }
+
+            function filterResults(filters) {
+                var rElems = document.querySelectorAll("div.allproducts>div.offlistproducts");
+                var rPrices = document.querySelectorAll("span.offlistproductsprice");
+                var hiddenElems = [];
+
+                if (!rElems || rElems.length <= 0) {
+                    return;
+                }
+
+                for (var i = 0; i < rElems.length; i++) {
+                    var el = rElems[i];
+                    var ep = rPrices[i].innerHTML;
+                    if (filters.chbrands.length > 0) {
+                        var isHidden = true;
+
+                        for (var j = 0; j < filters.chbrands.length; j++) {
+                            var filter = filters.chbrands[j];
+
+                            if (el.classList.contains(filter)) {
+                                isHidden = false;
+                                break;
+                            }
+                        }
+
+                        if (isHidden) {
+                            hiddenElems.push(el);
+                        }
+                    }
+
+                    if (filters.chcolors.length > 0) {
+                        var isHidden = true;
+
+                        for (var j = 0; j < filters.chcolors.length; j++) {
+                            var filter = filters.chcolors[j];
+
+                            if (el.classList.contains(filter)) {
+                                isHidden = false;
+                                break;
+                            }
+                        }
+
+                        if (isHidden) {
+                            hiddenElems.push(el);
+                        }
+                    }
+                    if (ep < $("#slider-range").slider("values", 0) || ep > $("#slider-range").slider("values", 1)) {
+                        hiddenElems.push(el);
+                    }
+                }
+
+                for (var i = 0; i < rElems.length; i++) {
+                    rElems[i].style.display = "block";
+                }
+
+                if (hiddenElems.length <= 0) {
+                    return;
+                }
+
+                for (var i = 0; i < hiddenElems.length; i++) {
+                    hiddenElems[i].style.display = "none";
+                }
+            }
+
+        }
+        $(document).ready(function () {
+            $.post("/Home/highestdisc")
+
+                .done(function (res) {
+                    if (res.stat == true) {                        
+                        var array = [];
+                        a = 1;
+                        t = 1;
+                        var len = res.prod.length;
+                        var quotient = Math.floor(len / 3);
+                        var remainder = len % 3;
+                        var s = Math.ceil(len / 3);
+                        for (var i = 1; i <= s; i++) {
+                            var div = document.createElement('div');
+                            div.setAttribute("id", "sortdiv_" + i);
+                            var ul = document.createElement('ul');
+                            ul.setAttribute("id", "sortul_" + i);
+                            ul.setAttribute("class", "list-none");
+                            div.appendChild(ul);
+                            document.getElementById("highestdisc").appendChild(div);
+                        }
+                        for (var i = 0; i < res.prod.length; i++) {
+                            array[i] = [];
+                            array[i].push(((res.prod[i].MainPrice - res.prod[i].LowerPrice) / res.prod[i].MainPrice).toFixed(6));
+                            array[i].push(res.prod[i].Code);
+                        }
+                        var feedback = array.sort(function (a, b) {
+                            return b[0] - a[0];
+                        });
+                       
+                        var rem = feedback.length - remainder;
+
+                        while (a <= quotient) {
+
+                            for (var i = 0; i < feedback.length - remainder; i++) {
+
+                                for (var j = 0; j < res.prod.length; j++) {
+                                    if (((res.prod[j].MainPrice - res.prod[j].LowerPrice) / res.prod[j].MainPrice).toFixed(6) == feedback[i][0] && res.prod[j].Code == feedback[i][1] && t > 3 * (a - 1) && t < 3 * a) {
+                                        var spaces = res.prod[j].Name.replace(/ /g, "-");
+                                        var percent = Math.round(((res.prod[j].MainPrice - res.prod[j].LowerPrice) / res.prod[j].MainPrice) * 100);
+                                        $("#sortul_" + a).append(
+                                            '<li>' +
+                                            '<div class="product-single style-2">' +
+                                            '<div class="row align-items-center m-0">' +
+                                            '<div class="col-lg-4 p-0">' +
+                                            '<div class="sortedsale"><span>-</span>' + percent + '%</div>' +
+                                            '<div class="product-thumb">' +
+                                            '<a href="http://emrooz.xyz/Home/PDetails/?name=' + spaces + '&id=' + res.prod[j].Code + '&know=' + res.prod[j].Hashed + '"><img src="' + res.prod[j].Image + '" alt="" /></a>' +
+                                            
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8 p-0">' +
+                                            '<div class="product-title">' +
+                                            '<h4><a href="http://emrooz.xyz/Home/PDetails/?name=' + spaces + '&id=' + res.prod[j].Code + '&know=' + res.prod[j].Hashed + '">' + res.prod[j].Name + '</a ></h4 > ' +
+                                            '</div>' +
+                                            '<div class="product-price-rating">' +
+                                            '<span>' + res.prod[j].LowerPrice + '</span > ' +
+                                            '<del>' + res.prod[j].MainPrice + '</del > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</li>'
+                                        )
+                                        t++;
+                                        break;
+                                    }
+                                    else if (((res.prod[j].MainPrice - res.prod[j].LowerPrice) / res.prod[j].MainPrice).toFixed(6) == feedback[i][0] && res.prod[j].Code == feedback[i][1] && t == 3 * a) {
+                                        var percent = Math.round(((res.prod[j].MainPrice - res.prod[j].LowerPrice) / res.prod[j].MainPrice) * 100);
+                                        var spaces = res.prod[j].Name.replace(/ /g, "-");
+                                        $("#sortul_" + a).append(
+                                            '<li>' +
+                                            '<div class="product-single style-2">' +
+                                            '<div class="row align-items-center m-0">' +
+                                            '<div class="col-lg-4 p-0">' +
+                                            '<div class="sortedsale"><span>-</span>' + percent + '%</div>' +
+                                            '<div class="product-thumb">' +
+
+                                            '<a href="http://emrooz.xyz/Home/PDetails/?name=' + spaces + '&id=' + res.prod[j].Code + '&know=' + res.prod[j].Hashed + '"><img src="' + res.prod[j].Image + '" alt="" /></a>' +
+                                            
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8 p-0">' +
+                                            '<div class="product-title">' +
+                                            '<h4><a href="http://emrooz.xyz/Home/PDetails/?name=' + spaces + '&id=' + res.prod[j].Code + '&know=' + res.prod[j].Hashed + '">' + res.prod[j].Name + '</a ></h4 > ' +
+                                            '</div>' +
+                                            '<div class="product-price-rating">' +
+                                            '<span>' + res.prod[j].LowerPrice + '</span > ' +
+                                            '<del>' + res.prod[j].MainPrice + '</del > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</li>'
+                                        )
+                                        t++;
+                                        a++;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (remainder > 0) {
+                            for (var i = rem; i < feedback.length; i++) {
+                                
+                                for (var j = 0; j < res.prod.length; j++) {
+                                    
+                                    if (((res.prod[j].MainPrice - res.prod[j].LowerPrice) / res.prod[j].MainPrice).toFixed(6) == feedback[i][0] && res.prod[j].Code == feedback[i][1]) {
+                                        var spaces = res.prod[j].Name.replace(/ /g, "-");
+                                        var percent = Math.round(((res.prod[j].MainPrice - res.prod[j].LowerPrice) / res.prod[j].MainPrice) * 100);
+                                        
+                                        $("#sortul_" + s).append(
+                                            '<li>' +
+                                            '<div class="product-single style-2">' +
+                                            '<div class="row align-items-center m-0">' +
+                                            '<div class="col-lg-4 p-0">' +
+                                            '<div class="sortedsale"><span>-</span>' + percent + '%</div>' +
+                                            '<div class="product-thumb">' +
+                                            '<a href="http://emrooz.xyz/Home/PDetails/?name=' + spaces + '&id=' + res.prod[j].Code + '&know=' + res.prod[j].Hashed + '"><img src="' + res.prod[j].Image + '" alt="" /></a>' +
+                                           
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8 p-0">' +
+                                            '<div class="product-title">' +
+                                            '<h4><a href="http://emrooz.xyz/Home/PDetails/?name=' + spaces + '&id=' + res.prod[j].Code + '&know=' + res.prod[j].Hashed + '">' + res.prod[j].Name + '</a ></h4 > ' +
+                                            '</div>' +
+                                            '<div class="product-price-rating">' +
+                                            '<span>' + res.prod[j].LowerPrice + '</span > ' +
+                                            '<del>' + res.prod[j].MainPrice + '</del > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</li>'
+                                        )
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        $("#highestdisc").slick({
+                            dots: true,
+                            list: false,
+                            autoplaySpeed: 5000,
+                            infinite: true,
+                            speed: 700,
+                            slidesToShow: 1,
+                            adaptiveHeight: true,
+                            arrows: true,
+                            prevArrow: '<span class="priv-arrow"><i class="fa fa-angle-left"></i>',
+                            nextArrow: '<span class="next-arrow"><i class="fa fa-angle-right"></i>'
+                        });
+                        if (res.sort.length > 0) {
+                            var percent = Math.round(((res.sort[0].MainPrice - res.sort[0].LowerPrice) / res.sort[0].MainPrice) * 100);
+                            $("#productsdiscount").html(percent)
+                        }
+                    }
+                    else if (res.stat == false) {
+                        Swal.fire({
+                            title: '<strong>عملیات ناموفق</strong>',
+                            icon: 'error',
+                            html:
+                                res.prod
+                        });
+                    }
+                })
+
+                .fail(function () {
+
+                })
+
+                .always(function () {
+
+                });
+        })
+        var req = $.parseJSON($.ajax({
+
+            type: "POST",
+            url: "/Home/allproducts",
+            async: false
+
+        }).responseText);
+
+        $("#myInputprod").prop('disabled', true);
+
+        $("#searchprod").on("change", function () {
+            var selected = $("#searchprod").val();
+            document.getElementById("myInputprod").value = "";
+            switch (selected) {
+                case "تمامی محصولات":
+                    $("#myInputprod").prop('disabled', false);
+                    var allproducts = req.all;
+                    break;
+                case "محصولات تخفیف دار":
+                    $("#myInputprod").prop('disabled', false);
+                    var allproducts = req.disc;
+                    break;
+                case "رویدادها و طرح ها":
+                    $("#myInputprod").prop('disabled', false);
+                    var allproducts = req.events;
+                    break;
+                case "انتخاب دسته":
+                    $("#myInputprod").prop('disabled', true);
+                    break;
+            }
+
+
+            function autocomplete(inp, arr) {
+                /*the autocomplete function takes two arguments,
+                the text field element and an array of possible autocompleted values:*/
+                var currentFocus;
+                /*execute a function when someone writes in the text field:*/
+                inp.addEventListener("input", function (e) {
+                    var a, b, i, val = this.value;
+                    /*close any already open lists of autocompleted values*/
+                    closeAllLists();
+                    if (!val) { return false; }
+                    currentFocus = -1;
+                    /*create a DIV element that will contain the items (values):*/
+                    a = document.createElement("DIV");
+                    a.setAttribute("id", this.id + "autocomplete-list");
+                    a.setAttribute("class", "autocomplete-items");
+                    /*append the DIV element as a child of the autocomplete container:*/
+                    this.parentNode.appendChild(a);
+                    /*for each item in the array...*/
+                    for (i = 0; i < arr.length; i++) {
+                        /*check if the item starts with the same letters as the text field value:*/
+                        if (arr[i].toUpperCase().includes(val.toUpperCase())) {
+                            /*create a DIV element for each matching element:*/
+                            b = document.createElement("DIV");
+                            var text = "";
+
+                            var regEscape = v => v.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
+                            var regex = new RegExp(regEscape(val), "gi");
+                            var result = arr[i].split(regex);
+                            var matchh = arr[i].match(regex);
+
+                            for (var j = 0; j < matchh.length; j++) {
+                                text += result[j] + "<strong>" + matchh[j] + "</strong>"
+                            }
+                            text += result[result.length - 1];
+                            /*make the matching letters bold:*/
+                            b.innerHTML = text;
+
+                            /*insert a input field that will hold the current array item's value:*/
+                            b.innerHTML += "<input type='hidden' value='" + arr[i] + "'>";
+                            /*execute a function when someone clicks on the item value (DIV element):*/
+                            b.addEventListener("click", function (e) {
+                                /*insert the value for the autocomplete text field:*/
+                                inp.value = this.getElementsByTagName("input")[0].value;
+                                /*close the list of autocompleted values,
+                                (or any other open lists of autocompleted values:*/
+                                closeAllLists();
+                            });
+                            a.appendChild(b);
+                        }
+                    }
+                });
+                /*execute a function presses a key on the keyboard:*/
+                inp.addEventListener("keydown", function (e) {
+                    var x = document.getElementById(this.id + "autocomplete-list");
+                    if (x) x = x.getElementsByTagName("div");
+                    if (e.keyCode == 40) {
+                        /*If the arrow DOWN key is pressed,
+                        increase the currentFocus variable:*/
+                        currentFocus++;
+                        /*and and make the current item more visible:*/
+                        addActive(x);
+                    } else if (e.keyCode == 38) { //up
+                        /*If the arrow UP key is pressed,
+                        decrease the currentFocus variable:*/
+                        currentFocus--;
+                        /*and and make the current item more visible:*/
+                        addActive(x);
+                    } else if (e.keyCode == 13) {
+                        /*If the ENTER key is pressed, prevent the form from being submitted,*/
+                        e.preventDefault();
+                        if (currentFocus > -1) {
+                            /*and simulate a click on the "active" item:*/
+                            if (x) x[currentFocus].click();
+                        }
+                    }
+                });
+                function addActive(x) {
+                    /*a function to classify an item as "active":*/
+                    if (!x) return false;
+                    /*start by removing the "active" class on all items:*/
+                    removeActive(x);
+                    if (currentFocus >= x.length) currentFocus = 0;
+                    if (currentFocus < 0) currentFocus = (x.length - 1);
+                    /*add class "autocomplete-active":*/
+                    x[currentFocus].classList.add("autocomplete-active");
+                }
+                function removeActive(x) {
+                    /*a function to remove the "active" class from all autocomplete items:*/
+                    for (var i = 0; i < x.length; i++) {
+                        x[i].classList.remove("autocomplete-active");
+                    }
+                }
+                function closeAllLists(elmnt) {
+                    /*close all autocomplete lists in the document,
+                    except the one passed as an argument:*/
+                    var x = document.getElementsByClassName("autocomplete-items");
+                    for (var i = 0; i < x.length; i++) {
+                        if (elmnt != x[i] && elmnt != inp) {
+                            x[i].parentNode.removeChild(x[i]);
+                        }
+                    }
+                }
+                /*execute a function when someone clicks in the document:*/
+                document.addEventListener("click", function (e) {
+                    closeAllLists(e.target);
+                });
+            }
+            autocomplete(document.getElementById("myInputprod"), allproducts);
+        })
+
+
+        $("#btnsearchprod").on("click", function (e) {
+            e.preventDefault();
+
+            var choose = document.getElementById("myInputprod").value;
+            
+            $.post("/Home/searchresult", { ls: choose })
+
+                .done(function (res) {
+                    var spaces = res[1].replace(/ /g, "-");
+                    window.open("http://emrooz.xyz/Home/PDetails/?first=" + spaces + "&second=" + res[2] + "&third=" + res[3], target = "_blank");
+
+                })
+
+                .fail(function () {
+
+                })
+
+                .always(function () {
+
+                });
+        })
+        $(".contactus").on("click", function (e) {
+            e.preventDefault();
+
+            // 2
+            const href = $(this).attr("href");
+            // 3
+            $("html, body").animate({ scrollTop: $(href).offset().top }, 2000);
+        })
+        $(document).ready(function () {
+            var req = $.parseJSON($.ajax({
+
+                type: "POST",
+                url: "/Home/allproducts",
+                async: false
+
+            }).responseText);
+
+            $("#myInputprodmob").prop('disabled', true);
+
+            $("#searchprodmob").on("change", function () {
+                var selected = $("#searchprodmob").val();
+                document.getElementById("myInputprodmob").value = "";
+                switch (selected) {
+                    case "تمامی محصولات":
+                        $("#myInputprodmob").prop('disabled', false);
+                        var allproducts = req.all;
+                        break;
+                    case "محصولات تخفیف دار":
+                        $("#myInputprodmob").prop('disabled', false);
+                        var allproducts = req.disc;
+                        break;
+                    case "رویدادها و طرح ها":
+                        $("#myInputprodmob").prop('disabled', false);
+                        var allproducts = req.events;
+                        break;
+                    case "انتخاب دسته":
+                        $("#myInputprodmob").prop('disabled', true);
+                        break;
+                }
+
+
+                function autocomplete(inp, arr) {
+                    /*the autocomplete function takes two arguments,
+                    the text field element and an array of possible autocompleted values:*/
+                    var currentFocus;
+                    /*execute a function when someone writes in the text field:*/
+                    inp.addEventListener("input", function (e) {
+                        var a, b, i, val = this.value;
+                        /*close any already open lists of autocompleted values*/
+                        closeAllLists();
+                        if (!val) { return false; }
+                        currentFocus = -1;
+                        /*create a DIV element that will contain the items (values):*/
+                        a = document.createElement("DIV");
+                        a.setAttribute("id", this.id + "autocomplete-list");
+                        a.setAttribute("class", "autocomplete-items");
+                        /*append the DIV element as a child of the autocomplete container:*/
+                        this.parentNode.appendChild(a);
+                        /*for each item in the array...*/
+                        for (i = 0; i < arr.length; i++) {
+                            /*check if the item starts with the same letters as the text field value:*/
+                            if (arr[i].toUpperCase().includes(val.toUpperCase())) {
+                                /*create a DIV element for each matching element:*/
+                                b = document.createElement("DIV");
+                                var text = "";
+
+                                var regEscape = v => v.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
+                                var regex = new RegExp(regEscape(val), "gi");
+                                var result = arr[i].split(regex);
+                                var matchh = arr[i].match(regex);
+
+                                for (var j = 0; j < matchh.length; j++) {
+                                    text += result[j] + "<strong>" + matchh[j] + "</strong>"
+                                }
+                                text += result[result.length - 1];
+                                /*make the matching letters bold:*/
+                                b.innerHTML = text;
+
+                                /*insert a input field that will hold the current array item's value:*/
+                                b.innerHTML += "<input type='hidden' value='" + arr[i] + "'>";
+                                /*execute a function when someone clicks on the item value (DIV element):*/
+                                b.addEventListener("click", function (e) {
+                                    /*insert the value for the autocomplete text field:*/
+                                    inp.value = this.getElementsByTagName("input")[0].value;
+                                    /*close the list of autocompleted values,
+                                    (or any other open lists of autocompleted values:*/
+                                    closeAllLists();
+                                });
+                                a.appendChild(b);
+                            }
+                        }
+                    });
+                    /*execute a function presses a key on the keyboard:*/
+                    inp.addEventListener("keydown", function (e) {
+                        var x = document.getElementById(this.id + "autocomplete-list");
+                        if (x) x = x.getElementsByTagName("div");
+                        if (e.keyCode == 40) {
+                            /*If the arrow DOWN key is pressed,
+                            increase the currentFocus variable:*/
+                            currentFocus++;
+                            /*and and make the current item more visible:*/
+                            addActive(x);
+                        } else if (e.keyCode == 38) { //up
+                            /*If the arrow UP key is pressed,
+                            decrease the currentFocus variable:*/
+                            currentFocus--;
+                            /*and and make the current item more visible:*/
+                            addActive(x);
+                        } else if (e.keyCode == 13) {
+                            /*If the ENTER key is pressed, prevent the form from being submitted,*/
+                            e.preventDefault();
+                            if (currentFocus > -1) {
+                                /*and simulate a click on the "active" item:*/
+                                if (x) x[currentFocus].click();
+                            }
+                        }
+                    });
+                    function addActive(x) {
+                        /*a function to classify an item as "active":*/
+                        if (!x) return false;
+                        /*start by removing the "active" class on all items:*/
+                        removeActive(x);
+                        if (currentFocus >= x.length) currentFocus = 0;
+                        if (currentFocus < 0) currentFocus = (x.length - 1);
+                        /*add class "autocomplete-active":*/
+                        x[currentFocus].classList.add("autocomplete-active");
+                    }
+                    function removeActive(x) {
+                        /*a function to remove the "active" class from all autocomplete items:*/
+                        for (var i = 0; i < x.length; i++) {
+                            x[i].classList.remove("autocomplete-active");
+                        }
+                    }
+                    function closeAllLists(elmnt) {
+                        /*close all autocomplete lists in the document,
+                        except the one passed as an argument:*/
+                        var x = document.getElementsByClassName("autocomplete-items");
+                        for (var i = 0; i < x.length; i++) {
+                            if (elmnt != x[i] && elmnt != inp) {
+                                x[i].parentNode.removeChild(x[i]);
+                            }
+                        }
+                    }
+                    /*execute a function when someone clicks in the document:*/
+                    document.addEventListener("click", function (e) {
+                        closeAllLists(e.target);
+                    });
+                }
+                autocomplete(document.getElementById("myInputprodmob"), allproducts);
+            })
+
+
+            $("#btnsearchprodmob").on("click", function (e) {
+                e.preventDefault();
+
+                var choose = document.getElementById("myInputprodmob").value;
+               
+                $.post("/Home/searchresult", { ls: choose })
+
+                    .done(function (res) {
+                        var spaces = res[1].replace(/ /g, "-");
+                        window.open("http://emrooz.xyz/Home/PDetails/?first=" + spaces + "&second=" + res[2] + "&third=" + res[3], target = "_blank");
+
+                    })
+
+                    .fail(function () {
+
+                    })
+
+                    .always(function () {
+
+                    });
+            })
+        })
+
+        function updatebadge() {
+            var shop = localStorage.getItem("basket");
+            var newitems = [];
+            if (shop != null) {
+                var tp = 0;
+                $("#Productscartproducts").addClass("cart-dropdown");
+                $("#listProductscartproducts").addClass("cart-dropdown");
+                var items = shop.split(',').map(Number);
+                document.getElementById("Productsprodcart").innerHTML = items.length;
+                document.getElementById("Productsprodcart").style.backgroundColor = "#e23e1d";
+                document.getElementById("listProductsprodcart").innerHTML = items.length;
+                document.getElementById("listProductsprodcart").style.backgroundColor = "#e23e1d";
+                var unique = [...new Set(items)].toString();
+                $(document).ready(function () {
+                    $.ajax({
+                        type: 'POST',
+                        url: "/Home/basket",
+                        data: { unique: unique },
+                        async: true,
+                        success: function (res) {
+                            if (res.stat == true) {
+
+                                $("#Productscartproducts").empty();
+                                $("#listProductscartproducts").empty();
+                                var ul = document.createElement("UL");
+                                ul.setAttribute("id", "ulcart");
+                                document.getElementById("Productscartproducts").appendChild(ul);
+                                var listul = document.createElement("UL");
+                                listul.setAttribute("id", "listulcart");
+                                document.getElementById("listProductscartproducts").appendChild(listul);
+                                if (res.prod.length > 0) {
+                                    for (var item in res.prod) {
+                                        $("#ulcart").append(
+                                            '<li id="licart_' + res.prod[item].UniqCode + '">' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="mini-cart-thumb">' +
+                                            '<a><img src="' + res.prod[item].MainImage + '" alt="" /></a>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8">' +
+                                            '<div class="mini-cart-heading">' +
+
+                                            '<h5>' + res.prod[item].Name + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="shadowcart">' +
+                                            '<div style="text-align:left;"><a id="Productsminuscart_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '_' + res.prod[item].Price + '" onclick="deletelist(this.id)"><i class="minus" id="Productstrashlist_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '" ></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="Productscartprod_' + res.prod[item].UniqCode + '"></span></div>' +
+                                            '<div style="text-align:right;"><a id="Productspluscart_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '_' + res.prod[item].Price + '" onclick=pluslist(this.id)><i id="Productspluscart_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '" class="plus fa fa-plus"></i></a></div>' +
+                                            '</div>' +
+                                            '</div>' +
+
+
+                                            '<div class="col-lg-8">' +
+                                            '<h5 id="Productscartprice_' + res.prod[item].UniqCode + '">' + res.prod[item].Price + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+
+                                            '</li>'
+                                        )
+                                        $("#listulcart").append(
+                                            '<li id="listlicart_' + res.prod[item].UniqCode + '">' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="mini-cart-thumb">' +
+                                            '<a><img src="' + res.prod[item].MainImage + '" alt="" /></a>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8">' +
+                                            '<div class="mini-cart-heading">' +
+
+                                            '<h5>' + res.prod[item].Name + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="shadowcart">' +
+                                            '<div style="text-align:left;"><a id="listProductsminuscart_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '_' + res.prod[item].Price + '" onclick="deletelist(this.id)"><i class="minus" id="listProductstrashlist_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '" ></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="listProductscartprod_' + res.prod[item].UniqCode + '"></span></div>' +
+                                            '<div style="text-align:right;"><a id="listProductspluscart_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '_' + res.prod[item].Price + '" onclick=pluslist(this.id)><i id="listProductspluscart_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '" class="plus fa fa-plus"></i></a></div>' +
+                                            '</div>' +
+                                            '</div>' +
+
+
+                                            '<div class="col-lg-8">' +
+                                            '<h5 id="listProductscartprice_' + res.prod[item].UniqCode + '">' + res.prod[item].Price + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+
+                                            '</li>'
+                                        )
+                                        var quantity = items.filter(x => x == res.prod[item].UniqCode).length;
+                                        if (quantity >= res.prod[item].Quantity) {
+                                            document.getElementById("Productscartprod_" + res.prod[item].UniqCode).innerHTML = res.prod[item].Quantity;
+                                            document.getElementById("Productscartprice_" + res.prod[item].UniqCode).innerHTML = (res.prod[item].Quantity) * (res.prod[item].Price);
+                                            document.getElementById("listProductscartprod_" + res.prod[item].UniqCode).innerHTML = res.prod[item].Quantity;
+                                            document.getElementById("listProductscartprice_" + res.prod[item].UniqCode).innerHTML = (res.prod[item].Quantity) * (res.prod[item].Price);
+                                            tp += (res.prod[item].Quantity) * (res.prod[item].Price);
+                                            $("#Productstrashlist_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("fa fa-minus");
+                                            $("#Productspluscart_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity + "_" + res.prod[item].Price).css("disabled", true);
+                                            $("#Productspluscart_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).removeClass("plus");
+                                            $("#Productspluscart_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("colorplus");
+                                            $("#listProductstrashlist_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("fa fa-minus");
+                                            $("#listProductspluscart_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity + "_" + res.prod[item].Price).css("disabled", true);
+                                            $("#listProductspluscart_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).removeClass("plus");
+                                            $("#listProductspluscart_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("colorplus");
+                                            for (var i = 0; i < res.prod[item].Quantity; i++) {
+                                                newitems.push(res.prod[item].UniqCode);
+                                            }
+                                        }
+                                        else if (quantity > 1 && quantity < res.prod[item].Quantity) {
+                                            document.getElementById("Productscartprod_" + res.prod[item].UniqCode).innerHTML = quantity;
+                                            document.getElementById("Productscartprice_" + res.prod[item].UniqCode).innerHTML = (quantity) * (res.prod[item].Price);
+                                            document.getElementById("listProductscartprod_" + res.prod[item].UniqCode).innerHTML = quantity;
+                                            document.getElementById("listProductscartprice_" + res.prod[item].UniqCode).innerHTML = (quantity) * (res.prod[item].Price);
+                                            tp += (quantity) * (res.prod[item].Price);
+                                            $("#Productstrashlist_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("fa fa-minus");
+                                            $("#listProductstrashlist_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("fa fa-minus");
+                                            for (var i = 0; i < quantity; i++) {
+                                                newitems.push(res.prod[item].UniqCode);
+                                            }
+                                        }
+                                        else if (quantity == 1) {
+                                            document.getElementById("Productscartprod_" + res.prod[item].UniqCode).innerHTML = quantity;
+                                            document.getElementById("Productscartprice_" + res.prod[item].UniqCode).innerHTML = (quantity) * (res.prod[item].Price);
+                                            document.getElementById("listProductscartprod_" + res.prod[item].UniqCode).innerHTML = quantity;
+                                            document.getElementById("listProductscartprice_" + res.prod[item].UniqCode).innerHTML = (quantity) * (res.prod[item].Price);
+                                            tp += (quantity) * (res.prod[item].Price);
+                                            $("#Productstrashlist_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("fa fa-trash-o");
+                                            $("#listProductstrashlist_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("fa fa-trash-o");
+                                            newitems.push(res.prod[item].UniqCode);
+                                        }
+                                    }
+                                }
+                                if (res.offprod.length > 0) {
+                                    for (var item in res.offprod) {
+                                        $("#listulcart").append(
+                                            '<li id="listlicart_' + res.offprod[item].OffProdCode + '">' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="mini-cart-thumb">' +
+                                            '<a><img src="' + res.offprod[item].OffProdImage + '" alt="" /></a>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8">' +
+                                            '<div class="mini-cart-heading">' +
+
+                                            '<h5>' + res.offprod[item].OffName + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="shadowcart">' +
+                                            '<div style="text-align:left;"><a id="listProductsminuscart_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '_' + res.offprod[item].OffLowerPrice + '" onclick="deletelist(this.id)"><i id="listProductstrashlist_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '" class="minus"></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="listProductscartprod_' + res.offprod[item].OffProdCode + '"></span></div>' +
+                                            '<div style="text-align:right;"><a id="listProductspluscart_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '_' + res.offprod[item].OffLowerPrice + '" onclick=pluslist(this.id)><i id="listProductspluscart_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '" class="plus fa fa-plus"></i></a></div>' +
+                                            '</div>' +
+                                            '</div>' +
+
+
+                                            '<div class="col-lg-8">' +
+                                            '<h5 id="listProductscartprice_' + res.offprod[item].OffProdCode + '">' + res.offprod[item].OffLowerPrice + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+
+                                            '</li>'
+                                        )
+                                        $("#ulcart").append(
+                                            '<li id="licart_' + res.offprod[item].OffProdCode + '">' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="mini-cart-thumb">' +
+                                            '<a><img src="' + res.offprod[item].OffProdImage + '" alt="" /></a>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8">' +
+                                            '<div class="mini-cart-heading">' +
+
+                                            '<h5>' + res.offprod[item].OffName + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="shadowcart">' +
+                                            '<div style="text-align:left;"><a id="Productsminuscart_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '_' + res.offprod[item].OffLowerPrice + '" onclick="deletelist(this.id)"><i id="Productstrashlist_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '" class="minus"></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="Productscartprod_' + res.offprod[item].OffProdCode + '"></span></div>' +
+                                            '<div style="text-align:right;"><a id="Productspluscart_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '_' + res.offprod[item].OffLowerPrice + '" onclick=pluslist(this.id)><i id="Productspluscart_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '" class="plus fa fa-plus"></i></a></div>' +
+                                            '</div>' +
+                                            '</div>' +
+
+
+                                            '<div class="col-lg-8">' +
+                                            '<h5 id="Productscartprice_' + res.offprod[item].OffProdCode + '">' + res.offprod[item].OffLowerPrice + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+
+                                            '</li>'
+                                        )
+                                        var quantity = items.filter(x => x == res.offprod[item].OffProdCode).length;
+                                        if (quantity >= res.offprod[item].OffQuantity) {
+                                            document.getElementById("Productscartprod_" + res.offprod[item].OffProdCode).innerHTML = res.offprod[item].OffQuantity;
+                                            document.getElementById("Productscartprice_" + res.offprod[item].OffProdCode).innerHTML = (res.offprod[item].OffQuantity) * (res.offprod[item].OffLowerPrice);
+                                            document.getElementById("listProductscartprod_" + res.offprod[item].OffProdCode).innerHTML = res.offprod[item].OffQuantity;
+                                            document.getElementById("listProductscartprice_" + res.offprod[item].OffProdCode).innerHTML = (res.offprod[item].OffQuantity) * (res.offprod[item].OffLowerPrice);
+                                            tp += (res.offprod[item].OffQuantity) * (res.offprod[item].OffLowerPrice);
+                                            $("#Productstrashlist_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("fa fa-minus");
+                                            $("#Productspluscart_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity + "_" + res.offprod[item].OffLowerPrice).css("disabled", true);
+                                            $("#Productspluscart_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).removeClass("plus");
+                                            $("#Productspluscart_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("colorplus");
+                                            $("#listProductstrashlist_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("fa fa-minus");
+                                            $("#listProductspluscart_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity + "_" + res.offprod[item].OffLowerPrice).css("disabled", true);
+                                            $("#listProductspluscart_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).removeClass("plus");
+                                            $("#listProductspluscart_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("colorplus");
+                                            for (var i = 0; i < res.offprod[item].OffQuantity; i++) {
+                                                newitems.push(res.offprod[item].OffProdCode);
+                                            }
+                                        }
+                                        else if (quantity > 1 && quantity < res.offprod[item].OffQuantity) {
+                                            document.getElementById("Productscartprod_" + res.offprod[item].OffProdCode).innerHTML = quantity;
+                                            document.getElementById("Productscartprice_" + res.offprod[item].OffProdCode).innerHTML = (quantity) * (res.offprod[item].OffLowerPrice);
+                                            document.getElementById("listProductscartprod_" + res.offprod[item].OffProdCode).innerHTML = quantity;
+                                            document.getElementById("listProductscartprice_" + res.offprod[item].OffProdCode).innerHTML = (quantity) * (res.offprod[item].OffLowerPrice);
+                                            tp += (quantity) * (res.offprod[item].OffLowerPrice);
+                                            $("#Productstrashlist_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("fa fa-minus");
+                                            $("#listProductstrashlist_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("fa fa-minus");
+                                            for (var i = 0; i < quantity; i++) {
+                                                newitems.push(res.offprod[item].OffProdCode);
+                                            }
+                                        }
+                                        else if (quantity == 1) {
+                                            document.getElementById("Productscartprod_" + res.offprod[item].OffProdCode).innerHTML = quantity;
+                                            document.getElementById("Productscartprice_" + res.offprod[item].OffProdCode).innerHTML = (quantity) * (res.offprod[item].OffLowerPrice);
+                                            document.getElementById("listProductscartprod_" + res.offprod[item].OffProdCode).innerHTML = quantity;
+                                            document.getElementById("listProductscartprice_" + res.offprod[item].OffProdCode).innerHTML = (quantity) * (res.offprod[item].OffLowerPrice);
+                                            tp += (quantity) * (res.offprod[item].OffLowerPrice);
+                                            $("#Productstrashlist_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("fa fa-trash-o");
+                                            $("#listProductstrashlist_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("fa fa-trash-o");
+                                            newitems.push(res.offprod[item].OffProdCode);
+                                        }
+                                    }
+                                }
+                                if (res.discprod.length > 0) {
+                                    for (var item in res.discprod) {
+                                        $("#ulcart").append(
+                                            '<li id="licart_' + res.discprod[item].ProdUniCode + '">' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="mini-cart-thumb">' +
+                                            '<a><img src="' + res.discprod[item].ProductImage + '" alt="" /></a>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8">' +
+                                            '<div class="mini-cart-heading">' +
+
+                                            '<h5>' + res.discprod[item].Name + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="shadowcart">' +
+                                            '<div style="text-align:left;"><a id="Productsminuscart_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '_' + res.discprod[item].LowerPrice + '" onclick="deletelist(this.id)"><i id="Productstrashlist_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '" class="minus"></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="Productscartprod_' + res.discprod[item].ProdUniCode + '"></span></div>' +
+                                            '<div style="text-align:right;"><a id="Productspluscart_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '_' + res.discprod[item].LowerPrice + '" onclick=pluslist(this.id)><i id="Productspluscart_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '" class="plus fa fa-plus"></i></a></div>' +
+                                            '</div>' +
+                                            '</div>' +
+
+
+                                            '<div class="col-lg-8">' +
+                                            '<h5 id="Productscartprice_' + res.discprod[item].ProdUniCode + '">' + res.discprod[item].LowerPrice + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+
+                                            '</li>'
+                                        )
+                                        $("#listulcart").append(
+                                            '<li id="listlicart_' + res.discprod[item].ProdUniCode + '">' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="mini-cart-thumb">' +
+                                            '<a><img src="' + res.discprod[item].ProductImage + '" alt="" /></a>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8">' +
+                                            '<div class="mini-cart-heading">' +
+
+                                            '<h5>' + res.discprod[item].Name + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="shadowcart">' +
+                                            '<div style="text-align:left;"><a id="listProductsminuscart_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '_' + res.discprod[item].LowerPrice + '" onclick="deletelist(this.id)"><i id="listProductstrashlist_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '" class="minus"></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="listProductscartprod_' + res.discprod[item].ProdUniCode + '"></span></div>' +
+                                            '<div style="text-align:right;"><a id="listProductspluscart_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '_' + res.discprod[item].LowerPrice + '" onclick=pluslist(this.id)><i id="listProductspluscart_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '" class="plus fa fa-plus"></i></a></div>' +
+                                            '</div>' +
+                                            '</div>' +
+
+
+                                            '<div class="col-lg-8">' +
+                                            '<h5 id="listProductscartprice_' + res.discprod[item].ProdUniCode + '">' + res.discprod[item].LowerPrice + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+
+                                            '</li>'
+                                        )
+                                        var quantity = items.filter(x => x == res.discprod[item].ProdUniCode).length;
+                                        if (quantity >= res.discprod[item].DiscQuantity) {
+                                            document.getElementById("Productscartprod_" + res.discprod[item].ProdUniCode).innerHTML = res.discprod[item].DiscQuantity;
+                                            document.getElementById("Productscartprice_" + res.discprod[item].ProdUniCode).innerHTML = (res.discprod[item].DiscQuantity) * (res.discprod[item].LowerPrice);
+                                            document.getElementById("listProductscartprod_" + res.discprod[item].ProdUniCode).innerHTML = res.discprod[item].DiscQuantity;
+                                            document.getElementById("listProductscartprice_" + res.discprod[item].ProdUniCode).innerHTML = (res.discprod[item].DiscQuantity) * (res.discprod[item].LowerPrice);
+                                            tp += (res.discprod[item].DiscQuantity) * (res.discprod[item].LowerPrice);
+                                            $("#Productstrashlist_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("fa fa-minus");
+                                            $("#Productspluscart_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity + "_" + res.discprod[item].LowerPrice).css("disabled", true);
+                                            $("#Productspluscart_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).removeClass("plus");
+                                            $("#Productspluscart_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("colorplus");
+                                            $("#listProductstrashlist_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("fa fa-minus");
+                                            $("#listProductspluscart_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity + "_" + res.discprod[item].LowerPrice).css("disabled", true);
+                                            $("#listProductspluscart_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).removeClass("plus");
+                                            $("#listProductspluscart_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("colorplus");
+                                            for (var i = 0; i < res.discprod[item].DiscQuantity; i++) {
+                                                newitems.push(res.discprod[item].ProdUniCode);
+                                            }
+                                        }
+                                        else if (quantity > 1 && quantity < res.discprod[item].DiscQuantity) {
+                                            document.getElementById("Productscartprod_" + res.discprod[item].ProdUniCode).innerHTML = quantity;
+                                            document.getElementById("Productscartprice_" + res.discprod[item].ProdUniCode).innerHTML = (quantity) * (res.discprod[item].LowerPrice);
+                                            document.getElementById("listProductscartprod_" + res.discprod[item].ProdUniCode).innerHTML = quantity;
+                                            document.getElementById("listProductscartprice_" + res.discprod[item].ProdUniCode).innerHTML = (quantity) * (res.discprod[item].LowerPrice);
+                                            tp += (quantity) * (res.discprod[item].LowerPrice);
+                                            $("#Productstrashlist_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("fa fa-minus");
+                                            $("#listProductstrashlist_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("fa fa-minus");
+                                            for (var i = 0; i < quantity; i++) {
+                                                newitems.push(res.discprod[item].ProdUniCode);
+                                            }
+                                        }
+                                        else if (quantity == 1) {
+                                            document.getElementById("Productscartprod_" + res.discprod[item].ProdUniCode).innerHTML = quantity;
+                                            document.getElementById("Productscartprice_" + res.discprod[item].ProdUniCode).innerHTML = (quantity) * (res.discprod[item].LowerPrice);
+                                            document.getElementById("listProductscartprod_" + res.discprod[item].ProdUniCode).innerHTML = quantity;
+                                            document.getElementById("listProductscartprice_" + res.discprod[item].ProdUniCode).innerHTML = (quantity) * (res.discprod[item].LowerPrice);
+                                            tp += (quantity) * (res.discprod[item].LowerPrice);
+                                            $("#Productstrashlist_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("fa fa-trash-o");
+                                            $("#listProductstrashlist_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("fa fa-trash-o");
+                                            newitems.push(res.discprod[item].ProdUniCode);
+                                        }
+                                    }
+                                }
+                                $("#Productscartproducts").append(
+                                    '<div class="minicart-total fix">' +
+                                    '<span class="pull-left">total:</span>' +
+                                    '<span id="Productstotalprice" class="pull-right">' + tp + '</span>' +
+                                    '</div>'
+                                )
+                                $("#listProductscartproducts").append(
+                                    '<div class="minicart-total fix">' +
+                                    '<span class="pull-left">total:</span>' +
+                                    '<span id="listProductstotalprice" class="pull-right">' + tp + '</span>' +
+                                    '</div>'
+                                )
+                                $("#Productscartproducts").append(
+                                    '<div class="mini-cart-checkout">' +
+                                    '<a href="http://emrooz.xyz/Home/card" class="btn-common view-cart">VIEW CARD</a>' +
+                                    '<a href="http://emrooz.xyz/Home/address" class="btn-common checkout mt-10">CHECK OUT</a>' +
+                                    '</div>'
+                                )
+                                $("#listProductscartproducts").append(
+                                    '<div class="mini-cart-checkout">' +
+                                    '<a href="http://emrooz.xyz/Home/card" class="btn-common view-cart">VIEW CARD</a>' +
+                                    '<a href="http://emrooz.xyz/Home/card" class="btn-common checkout mt-10">CHECK OUT</a>' +
+                                    '</div>'
+                                )
+                                var resitems = newitems.toString();
+                                var numitems = resitems.split(',');
+                                localStorage.setItem("basket", newitems);
+                                
+                                document.getElementById("Productsprodcart").innerHTML = numitems.length;
+                                document.getElementById("Productsprodcart").style.backgroundColor = "#e23e1d";
+                                document.getElementById("listProductsprodcart").innerHTML = numitems.length;
+                                document.getElementById("listProductsprodcart").style.backgroundColor = "#e23e1d";
+                            }
+                            else {
+                                Swal.fire({
+                                    title: '<strong>عملیات ناموفق</strong>',
+                                    icon: 'error',
+                                    html:
+                                        res.prod
+                                });
+                            }
+                        },
+                        error: function () {
+                            Swal.fire({
+                                title: '<strong>عملیات ناموفق</strong>',
+                                icon: 'error',
+                                html:
+                                    'خطا در برقراری ارتباط با سرور'
+                            });
+                        },
+                        complete: function () {
+
+                        }
+                    })
+                })
+            }
+            else {
+                
+                document.getElementById("Productsprodcart").innerHTML = "";
+                document.getElementById("Productsprodcart").style.backgroundColor = "transparent";
+                document.getElementById("listProductsprodcart").innerHTML = "";
+                document.getElementById("listProductsprodcart").style.backgroundColor = "transparent";
+            }
+        }
+        function pluslist(idd) {
+
+            var values = idd.split('_');
+            var val = values[1];
+            var quantnum = values[2];
+            var price = values[3];
+            var old = localStorage.getItem("basket");
+            var items = old.split(',');
+            var textnum = items.filter(x => x == val).length;
+
+            if (textnum < quantnum) {
+                var old = localStorage.getItem("basket");
+                if (old != null) {
+                    localStorage.setItem("basket", old + "," + val);
+                }
+                else {
+                    localStorage.setItem("basket", val);
+                }
+
+                if (textnum == quantnum - 1) {
+                    $("#Productspluscart_" + val + "_" + quantnum + "_" + price).css("disabled", true);
+                    
+                    $("#Productspluscart_" + val + "_" + quantnum).removeClass("plus");
+                   
+                    $("#Productspluscart_" + val + "_" + quantnum).addClass("colorplus");
+                    
+                    $("#listProductspluscart_" + val + "_" + quantnum + "_" + price).css("disabled", true);
+
+                    $("#listProductspluscart_" + val + "_" + quantnum).removeClass("plus");
+
+                    $("#listProductspluscart_" + val + "_" + quantnum).addClass("colorplus");
+
+                }
+                if (textnum == 1) {
+                    $("#Productstrashlist_" + val + "_" + quantnum).removeClass("fa fa-trash-o");
+                    $("#Productstrashlist_" + val + "_" + quantnum).addClass("fa fa-minus");
+                    $("#listProductstrashlist_" + val + "_" + quantnum).removeClass("fa fa-trash-o");
+                    $("#listProductstrashlist_" + val + "_" + quantnum).addClass("fa fa-minus");
+                   
+                }
+                $("#Productscartprod_" + val).html(textnum + 1);
+                $("#listProductscartprod_" + val).html(textnum + 1);
+                
+                $("#Productscartprice_" + val).html((textnum + 1) * (price));
+                $("#listProductscartprice_" + val).html((textnum + 1) * (price));
+                
+                var num = localStorage.getItem("basket");
+                var numitems = num.split(',');
+                document.getElementById("Productsprodcart").innerHTML = numitems.length;
+                document.getElementById("listProductsprodcart").innerHTML = numitems.length;
+            }
+            else if (textnum == quantnum) {
+                var cur = (textnum - (parseInt($("#Productscartprod_" + val).html()))) * parseInt(price);
+                var cur = (textnum - (parseInt($("#listProductscartprod_" + val).html()))) * parseInt(price);
+                tp += cur;
+                $("#Productstotalprice").html(tp);
+                $("#listProductstotalprice").html(tp);
+                
+                $("#Productscartprod_" + val).html(textnum);
+                $("#Productscartprice_" + val).html((textnum) * (price));
+                $("#Productspluscart_" + val + "_" + quantnum + "_" + price).css("disabled", true);
+                $("#Productspluscart_" + val + "_" + quantnum).removeClass("plus");
+                $("#Productspluscart_" + val + "_" + quantnum).addClass("colorplus");
+                $("#Productstrashlist_" + val + "_" + quantnum).removeClass("fa fa-trash-o");
+                $("#Productstrashlist_" + val + "_" + quantnum).addClass("fa fa-minus");
+                $("#listProductscartprod_" + val).html(textnum);
+                $("#listProductscartprice_" + val).html((textnum) * (price));
+                $("#listProductspluscart_" + val + "_" + quantnum + "_" + price).css("disabled", true);
+                $("#listProductspluscart_" + val + "_" + quantnum).removeClass("plus");
+                $("#listProductspluscart_" + val + "_" + quantnum).addClass("colorplus");
+                $("#listProductstrashlist_" + val + "_" + quantnum).removeClass("fa fa-trash-o");
+                $("#listProductstrashlist_" + val + "_" + quantnum).addClass("fa fa-minus");
+            }
+            updatebadge();
+        }
+        function deletelist(idd) {
+            var values = idd.split('_');
+            var val = values[1];
+           
+            var quantnum = values[2];
+            var price = values[3];
+            var old = localStorage.getItem("basket");
+            var items = old.split(',');
+            var textnum = items.filter(x => x == val).length;
+
+            var array = old.split(',');
+            var index = array.indexOf(val);
+
+            if (index > -1) {
+
+                array.splice(index, 1);
+            }
+            else if (index < 0) {
+               
+                $("#licart_" + val).remove();
+                $("#listlicart_" + val).remove();
+            }
+           
+            if (array.length > 0) {
+                localStorage.setItem("basket", array);
+                document.getElementById("Productsprodcart").innerHTML = array.length;
+                document.getElementById("Productsprodcart").style.backgroundColor = "#e23e1d";
+                document.getElementById("listProductsprodcart").innerHTML = array.length;
+                document.getElementById("listProductsprodcart").style.backgroundColor = "#e23e1d";
+            }
+            else if (array.length == 0) {
+                
+                localStorage.removeItem("basket");
+                
+                $("#Productscartproducts").empty();
+                $("#Productscartproducts").removeClass("cart-dropdown");
+                $("#listProductscartproducts").empty();
+                $("#listProductscartproducts").removeClass("cart-dropdown");
+                document.getElementById("Productsprodcart").innerHTML = "";
+                document.getElementById("Productsprodcart").style.backgroundColor = "transparent";
+                document.getElementById("listProductsprodcart").innerHTML = "";
+                document.getElementById("listProductsprodcart").style.backgroundColor = "transparent";
+            }
+            if (textnum == 2) {
+                $("#Productstrashlist_" + val + "_" + quantnum).removeClass("fa fa-minus");
+                $("#Productstrashlist_" + val + "_" + quantnum).addClass("fa fa-trash-o");
+                $("#listProductstrashlist_" + val + "_" + quantnum).removeClass("fa fa-minus");
+                $("#listProductstrashlist_" + val + "_" + quantnum).addClass("fa fa-trash-o");
+                
+            }
+            if (textnum > 1) {
+
+                $("#Productscartprod_" + val).html(textnum - 1);
+                $("#listProductscartprod_" + val).html(textnum - 1);
+               
+                $("#Productscartprice_" + val).html((textnum - 1) * (price));
+                $("#listProductscartprice_" + val).html((textnum - 1) * (price));
+                
+                $("#Productspluscart_" + val + "_" + quantnum).addClass("plus");
+                $("#Productspluscart_" + val + "_" + quantnum).removeClass("colorplus");
+                $("#listProductspluscart_" + val + "_" + quantnum).addClass("plus");
+                $("#listProductspluscart_" + val + "_" + quantnum).removeClass("colorplus");
+                
+            }
+            if (textnum == 1) {
+                
+                $("#licart_" + val).remove();
+                $("#listlicart_" + val).remove();
+
+
+            }
+            if (textnum == quantnum) {
+                $("#Productspluscart_" + val + "_" + quantnum).addClass("plus");
+                $("#listProductspluscart_" + val + "_" + quantnum).addClass("plus");
+                
+                $("#Productspluscart_" + val + "_" + quantnum).removeClass("colorplus");
+                $("#listProductspluscart_" + val + "_" + quantnum).removeClass("colorplus");
+                
+            }
+            updatebadge();
+        }
+        function hide() {
+            document.getElementById("Productscartproducts").style.display = "none";
+            document.getElementById("listProductscartproducts").style.display = "none";
+        }
+        function drop() {
+            document.getElementById("Productscartproducts").style.display = "block";
+            document.getElementById("listProductscartproducts").style.display = "block";
+        }
+    </script>
+
+}
+

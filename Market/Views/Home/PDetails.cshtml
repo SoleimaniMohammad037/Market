@@ -1,0 +1,2043 @@
+﻿@using Market.Models;
+@{
+
+    Layout = "~/Views/Shared/PLayout.cshtml";
+}
+
+
+
+@section call{
+    <script>
+
+
+        updatebadge();
+
+        
+        var link = window.location.href;
+        link = link.replace("http://emrooz.xyz/Home/PDetails/", "");
+        var send = link.split('=');
+        var stringcode = send[2].split('&');
+        var intcode = parseInt(stringcode[0]);
+        var shopbasket = localStorage.getItem("basket");
+        if (shopbasket != null) {
+            var stringitems = shopbasket.split(',');
+            var items = stringitems.map(Number);
+            
+        }
+        $(document).ready(function () {
+            $.post("/Home/highestdisc")
+
+                .done(function (res) {
+                    if (res.stat == true) {
+                        if (res.sort.length > 0) {
+                            var percent = Math.round(((res.sort[0].MainPrice - res.sort[0].LowerPrice) / res.sort[0].MainPrice) * 100);
+                            $("#discountproducts").html(percent)
+                        }
+                    }
+                    else if (res.stat == false) {
+                        Swal.fire({
+                            title: '<strong>عملیات ناموفق</strong>',
+                            icon: 'error',
+                            html:
+                                res.prod
+                        });
+                    }
+                })
+
+                .fail(function () {
+
+                })
+
+                .always(function () {
+
+                });
+
+
+
+            if (stringcode[0].length == 8) {
+                $.ajax({
+                    url: "/Home/Prod",
+                    data: { send: send[3] },
+                    async: false,
+                    success: (function (res) {
+                        if (res.stat == true) {
+                            const prodquant = res.prod.Quantity;
+                            const codeval = res.prod.UniqCode;
+                            $("#pimage").empty();
+                            $("#pimage").append(
+                                '<div>' +
+                                '<div>' +
+                                /*'<a class="venobox" data-gall="myGallery" href="assets/images/products/product-details/1.jpg"><i class="fa fa-search-plus"></i></a>'+*/
+                                '<img src="' + res.prod.MainImage + '" width="100%" height:"100%" alt="" />' +
+                                '</div>' +
+                                '</div>'
+                            )
+                            $("#proddesc").append(
+                                '<h2 style="direction:rtl;text-align:right;">' + res.prod.Name + '</h2>'
+                            )
+                            var exul = document.getElementById("spec_" + res.prod.pkID);
+                            if (exul == null) {
+                                var ul = document.createElement('ul');
+                                ul.setAttribute("id", "spec_" + res.prod.pkID);
+                                document.getElementById("proddesc").appendChild(ul);
+                            }
+                            var twodot = res.prod.BriefSpecs.split('&');
+                            var num = twodot.length;
+
+                            for (var i = 0; i < num; i += 2) {
+                                $("#spec_" + res.prod.pkID).append(
+
+                                    '<li style="direction:rtl;display:block;text-align:right;">' + twodot[i] + '<span style="margin-left:5em margin-right:5em">:</span>' + twodot[i + 1] + '</li > '
+                                )
+
+                            }
+                            $("#desc").append(
+                                '<p>' + res.prod.Description + '</p>'
+                            )
+                            var sp = res.prod.Specs.split('&');
+                            var spleng = sp.length;
+
+                            for (var i = 0; i < spleng; i += 2) {
+                                $("#tblspecs").append(
+
+                                    '<tr style="direction:rtl;text-align:right;">' +
+
+                                    '<td><strong>' + sp[i + 1] + '</strong></td>' +
+                                    '<td>' + sp[i] + '</td > ' +
+                                    '</tr>'
+                                )
+
+                            }
+                            var spaces = res.prod.Name.replace(/ /g, "-");
+                            var newtitle = spaces + "code=" + res.prod.UniqCode;
+                            window.top.document.title = newtitle;
+                            if (res.prod.Price < 700000) {
+                                $("#freedelivery").remove();
+
+                            }
+                            $("#discmain").remove();
+                            $("#disclow").html(res.prod.Price);
+                            $("#speccolor").html(res.prod.Color);
+                            if (res.prod.Quantity <= 0) {
+                                $("#btnadd").remove();
+                                var newdiv = document.createElement('div');
+                                newdiv.setAttribute("id", "prodnotexist");
+                                var newp = document.createElement('p');
+                                newp.setAttribute("id", "prodnotexisttext");
+                                newp.innerHTML = "ناموجود";
+                                newdiv.appendChild(newp);
+                                document.getElementById("quantityprod").parentNode.insertBefore(newdiv, document.getElementById("quantityprod").nextSibling);
+                            }
+                            $("#breadcrumb").append(
+                                '<li><a href="/Home/Index">خانه <i class="fa fa-angle-left"></i></a></li>'+
+                                '<li><a href="http://emrooz.xyz/Home/Index/?myvar1=trans_'+res.prod.fkCategory+'" target="_self" id="trans_'+res.prod.fkCategory+'"/>' + res.prod.Categories + ' <i class="fa fa-angle-left"></i></a></li>' +
+                                '<li><a href="http://emrooz.xyz/Home/Products/?param1=' + res.prod.subCategories + '&param2=' + res.prod.UCode + '&param3=' + res.prod.hashed + '">' + res.prod.subCategories + ' <i class="fa fa-angle-left"></i></a></li>' +
+                                '<li>' + res.prod.Name+'</li > '
+                            )
+                            if (res.prod.Quantity < 10 && res.prod.Quantity>0) {
+                                $("#quantityprod").append(
+                                    '<p style="color:red;text-align:right;">تنها ' + res.prod.Quantity+' عدد در انبار باقی مانده </p > '
+                                )
+                            }
+                            if (shopbasket != null) {
+                                if (res.prod.Quantity > 0 && !items.includes(res.prod.UniqCode)) {
+                                    
+                                    $("#btnadd").append(
+                                        '<a id="addtocard_' + res.prod.UniqCode + '_' + res.prod.Quantity +'_'+res.prod.Price+ '" onclick="addtocart(this.id)" class= "add-to-cart compare" > Add to Cart</a > '
+                                    )
+                                }
+                                else if (res.prod.Quantity > 0 && items.includes(res.prod.UniqCode)) {
+                                    var quantity = items.filter(x => x == res.prod.UniqCode).length;
+                                    $("#btnadd").addClass("shadow");
+                                    if (quantity == 1) {
+                                        $("#btnadd").append(
+                                            '<div style="text-align:left;"><a id="minusprod_' + res.prod.UniqCode + '_' + res.prod.Quantity + '_' + res.prod.Price+ '" onclick="deleteitem(this.id)"><i id="trash_' + res.prod.UniqCode + '_' + res.prod.Quantity + '" class="minus fa fa-trash-o"></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="numofprod_' + res.prod.UniqCode + '">' + quantity + '</span ></div > ' +
+                                            '<div style="text-align:right;"><a id="plusprod_' + res.prod.UniqCode + '_' + res.prod.Quantity + '_' + res.prod.Price + '" onclick=plusnumber(this.id)><i id="plussign_' + res.prod.UniqCode + '_' + res.prod.Quantity + '" class="plus fa fa-plus"></i></a></div>'
+                                        )
+                                        $("#addprice").append(
+                                            '<h5 id="allprodprice_' + res.prod.UniqCode + '">' + res.prod.Price + '</h5>'
+                                        )
+                                        if (res.prod.Quantity == 1) {
+                                            $("#plusprod_" + res.prod.UniqCode + "_" + res.prod.Quantity + "_" + res.prod.Price).css("disabled", true);
+                                            $("#plussign_" + res.prod.UniqCode + "_" + res.prod.Quantity).removeClass("plus");
+                                            $("#plussign_" + res.prod.UniqCode + "_" + res.prod.Quantity).addClass("colorplus");
+                                        }
+                                    }
+                                    else if (quantity > 1) {
+                                        var allprice = quantity * (res.prod.Price);
+                                        var resprice = (res.prod.Quantity) * (res.prod.Price);
+                                        if (quantity < res.prod.Quantity) {
+                                            $("#btnadd").append(
+                                                '<div style="text-align:left;"><a id="minusprod_' + res.prod.UniqCode + '_' + res.prod.Quantity + '_' + res.prod.Price + '" onclick="deleteitem(this.id)"><i id="trash_' + res.prod.UniqCode + '_' + res.prod.Quantity + '" class="minus fa fa-minus"></i></a></div>' +
+                                                '<div style="text-align:center;"><span id="numofprod_' + res.prod.UniqCode + '">' + quantity + '</span ></div > ' +
+                                                '<div style="text-align:right;"><a id="plusprod_' + res.prod.UniqCode + '_' + res.prod.Quantity + '_' + res.prod.Price + '" onclick=plusnumber(this.id)><i id="plussign_' + res.prod.UniqCode + '_' + res.prod.Quantity + '" class="plus fa fa-plus"></i></a></div>'
+                                            )
+                                            $("#addprice").append(
+                                                '<h5 id="allprodprice_' + res.prod.UniqCode + '">' + allprice + '</h5>'
+                                            )
+                                        }
+                                        else if (quantity >= res.prod.Quantity) {
+                                            $("#btnadd").append(
+                                                '<div style="text-align:left;"><a id="minusprod_' + res.prod.UniqCode + '_' + res.prod.Quantity + '_' + res.prod.Price + '" onclick="deleteitem(this.id)"><i id="trash_' + res.prod.UniqCode + '_' + res.prod.Quantity + '" class="minus fa fa-minus"></i></a></div>' +
+                                                '<div style="text-align:center;"><span id="numofprod_' + res.prod.UniqCode + '">' + res.prod.Quantity + '</span ></div > ' +
+                                                '<div style="text-align:right;"><a id="plusprod_' + res.prod.UniqCode + '_' + res.prod.Quantity + '_' + res.prod.Price + '" onclick=plusnumber(this.id)><i id="plussign_' + res.prod.UniqCode + '_' + res.prod.Quantity + '" class="fa fa-plus"></i></a></div>'
+                                            )
+                                            $("#addprice").append(
+                                                '<h5 id="allprodprice_' + res.prod.UniqCode + '">' + resprice + '</h5>'
+                                            )
+                                            $("#plusprod_" + res.prod.UniqCode + "_" + res.prod.Quantity + "_" + res.prod.Price).css("disabled", true);
+                                            $("#plussign_" + res.prod.UniqCode + "_" + res.prod.Quantity).addClass("colorplus");
+                                        }
+                                    }
+                                }
+
+                            }
+                            else {
+                                if (res.prod.Quantity > 0) {
+                                    $("#btnadd").append(
+                                        '<a id="addtocard_' + res.prod.UniqCode + '_' + res.prod.Quantity +'_'+res.prod.Price+ '" onclick="addtocart(this.id)" class= "add-to-cart compare" > Add to Cart</a > '
+                                    )
+                                }
+                            }
+                        }
+                        else if (res.stat == false) {
+                            Swal.fire({
+                                title: '<strong>عملیات ناموفق</strong>',
+                                icon: 'error',
+                                html:
+                                    res.prod
+                            });
+                        }
+                    }),
+                    error: function () {
+
+                    },
+                    complete: function () {
+
+                    }
+
+                })
+                $.post("/Home/similarprods", { send: send[3] })
+
+                    .done(function (res) {
+                        if (res.stat == true) {
+
+
+                            $("#similars").empty();
+
+                            for (var item in res.prods) {
+
+                                var spaces = res.prods[item].Name.replace(/ /g, "-");
+
+                                var progress = Math.round((res.prods[item].Sold / (res.prods[item].Sold + res.prods[item].Quantity)) * 100);
+                                $("#similars").append(
+                                    //'<div>' +
+                                    //'<img src="/assets/img/3.jpg"/>' +
+                                    //'</div>'
+                                    '<div class= "addedprods col-lg-3 ' + res.prods[item].Brand + ' ' + res.prods[item].Color + '" > ' +
+                                    '<div class="flexible product-single">' +
+                                    '<div class="product-title">' +
+                                    '<small><span> ' + res.prods[item].Brand + '</span ></small > ' +
+                                    '<small><a> ' + res.prods[item].UniqCode + '</a ></small > ' +
+                                    '<h4 style="height:120px"><a href="http://emrooz.xyz/Home/PDetails/?first=' + spaces + '&second=' + res.prods[item].UniqCode + '&third=' + res.prods[item].ProdHashedID + '" > ' + res.prods[item].Name + '</a ></h4 > ' +
+                                    '</div>' +
+                                    '<div class="product-thumb">' +
+                                    '<a href="http://emrooz.xyz/Home/PDetails/?first=' + spaces + '&second=' + res.prods[item].UniqCode + '&third=' + res.prods[item].ProdHashedID + '" ><img src="' + res.prods[item].MainImage + '" alt="" /></a>' +
+                                    //'<div class="product-quick-view">' +
+                                    //'<a href="javascript:void(0);" data-toggle="modal" data-target="#quick-view">quick view</a>' +
+                                    //'</div>' +
+                                    '</div>' +
+                                    '<div class="product-price-rating">' +
+                                    '<div class="pull-left">' +
+                                    '<span class="spanprice">' + res.prods[item].Price + '</span>' +
+                                    '</div>' +
+                                    '<div class="pull-right">' +
+
+                                    '<span id="existed_' + res.prods[item].UniqCode + '"></span>' +
+                                    '</div>' +
+                                    '</div>' +
+
+                                    '</div>' +
+                                    '</div>'
+                                )
+
+                            }
+                            if (res.prods.length > 3) {
+                                document.getElementById("similars").classList.add("four-items");
+                            }
+                            $(".four-items").slick({
+                                dots: true,
+                                list: false,
+                                autoplay: true,
+                                autoplaySpeed: 5000,
+                                infinite: true,
+                                speed: 700,
+                                slidesToShow: 4,
+                                slidesToScroll: 1,
+                                adaptiveHeight: true,
+                                arrows: false,
+                                prevArrow: '<i class="fa fa-angle-left"></i>',
+                                nextArrow: '<i class="fa fa-angle-right"></i>',
+                                responsive: [
+                                    {
+                                        breakpoint: 993,
+                                        settings: {
+                                            slidesToShow: 3,
+                                            slidesToScroll: 3,
+                                        }
+                                    },
+                                    {
+                                        breakpoint: 769,
+                                        settings: {
+                                            slidesToShow: 2,
+                                            slidesToScroll: 2,
+                                        }
+                                    },
+                                    {
+                                        breakpoint: 361,
+                                        settings: {
+                                            slidesToShow: 1,
+                                            slidesToScroll: 1,
+                                        }
+                                    }
+                                ]
+                            });
+                        }
+                    })
+
+                    .fail(function () {
+
+                    })
+
+                    .always(function () {
+
+                    });
+            }
+            else if (stringcode[0].length == 7) {
+                $.post("/Home/OffProd", { send: send[3] })
+
+                    .done(function (res) {
+                        if (res.stat == true) {
+                            var spaces = res.prod.OffName.replace(/ /g, "-");
+                            $("#pimage").empty();
+                            $("#pimage").append(
+                                '<div>' +
+                                '<div>' +
+                                /*'<a class="venobox" data-gall="myGallery" href="assets/images/products/product-details/1.jpg"><i class="fa fa-search-plus"></i></a>'+*/
+                                '<img src="' + res.prod.OffProdImage + '" width="100%" height:"100%" alt="" />' +
+                                '</div>' +
+                                '</div>'
+                            )
+                            $("#proddesc").append(
+                                '<h2 style="direction:rtl;text-align:right;">' + res.prod.OffName + '</h2>'
+                            )
+                            var exul = document.getElementById("specs_" + res.prod.pkID);
+                            if (exul == null) {
+                                var ul = document.createElement('ul');
+                                ul.setAttribute("id", "specs_" + res.prod.pkID);
+                                document.getElementById("proddesc").appendChild(ul);
+                            }
+                            var twodot = res.prod.OffShortSpec.split('&');
+                            var num = twodot.length;
+
+                            for (var i = 0; i < num; i += 2) {
+                                $("#specs_" + res.prod.pkID).append(
+
+                                    '<li style="direction:rtl;display:block;text-align:right;">' + twodot[i] + '<span style="margin-left:5em margin-right:5em">:</span>' + twodot[i + 1] + '</li > '
+                                )
+
+                            }
+                            $("#desc").append(
+                                '<p>' + res.prod.OffDesc + '</p>'
+                            )
+                            var sp = res.prod.OffAllSpec.split('&');
+                            var spleng = sp.length;
+
+                            for (var i = 0; i < spleng; i += 2) {
+                                $("#tblspecs").append(
+
+                                    '<tr style="direction:rtl;text-align:right;">' +
+
+                                    '<td><strong>' + sp[i + 1] + '</strong></td>' +
+                                    '<td>' + sp[i] + '</td > ' +
+                                    '</tr>'
+                                )
+
+                            }
+                            var spaces = res.prod.OffName.replace(/ /g, "-");
+                            var newtitle = spaces;
+                            window.top.document.title = newtitle;
+                            if (res.prod.OffLowerPrice < 700000) {
+                                $("#freedelivery").remove();
+                            }
+                            $("#disclow").html(res.prod.OffLowerPrice);
+                            $("#discmain").html(res.prod.OffMainPrice);
+                            $("#speccolor").html(res.prod.OffProdColor);
+                            if (res.prod.OffQuantity <= 0) {
+                                $("#btnadd").remove();
+                                var newdiv = document.createElement('div');
+                                newdiv.setAttribute("id", "Offnotexist");
+                                var newp = document.createElement('p');
+                                newp.setAttribute("id", "Offnotexisttext");
+                                newp.innerHTML = "ناموجود";
+                                newdiv.appendChild(newp);
+                                document.getElementById("quantityprod").parentNode.insertBefore(newdiv, document.getElementById("quantityprod").nextSibling);
+                            }
+                            $("#breadcrumb").append(
+                                '<li><a href="/Home/Index">خانه <i class="fa fa-angle-left"></i></a></li>' +
+                                '<li><a href="/Home/Index#offProducts" target="_self" id="dealoff_' + res.prod.fkCategory + '"/>محصولات تخفیف دار <i class="fa fa-angle-left"></i></a></li>' +
+                                '<li><a  href="http://emrooz.xyz/Home/Products/?char1=' + spaces + '&id=' + res.prod.OffProdCode + '&know=' + res.prod.OffProdHashed + '" target="_self">' + res.prod.subCategories + ' <i class="fa fa-angle-left"></i></a></li>' +
+                                '<li>' + res.prod.OffName + '</li > '
+                            )
+                            if (res.prod.OffQuantity < 10 && res.prod.OffQuantity>0) {
+                                $("#quantityprod").append(
+                                    '<p style="color:red;text-align:right;">تنها ' + res.prod.OffQuantity + ' عدد در انبار باقی مانده </p > '
+                                )
+                            }
+                            if (shopbasket != null) {
+                                if (res.prod.OffQuantity > 0 && !items.includes(res.prod.OffProdCode)) {
+                                    $("#btnadd").append(
+                                        '<a id="addtocard_' + res.prod.OffProdCode + '_' + res.prod.OffQuantity + '_' + res.prod.OffLowerPrice + '" onclick="addtocart(this.id)" class= "add-to-cart compare" > Add to Cart</a > '
+                                    )
+                                }
+                                else if (res.prod.OffQuantity > 0 && items.includes(res.prod.OffProdCode)) {
+                                    var quantity = items.filter(x => x == res.prod.OffProdCode).length;
+                                    $("#btnadd").addClass("shadow");
+                                    if (quantity == 1) {
+                                        $("#btnadd").append(
+                                            '<div style="text-align:left;"><a id="minusprod_' + res.prod.OffProdCode + '_' + res.prod.OffQuantity + '_' + res.prod.OffLowerPrice + '" onclick="deleteitem(this.id)"><i id="trash_' + res.prod.OffProdCode + '_' + res.prod.OffQuantity + '" class="minus fa fa-trash-o"></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="numofprod_' + res.prod.OffProdCode + '">' + quantity + '</span ></div > ' +
+                                            '<div style="text-align:right;"><a id="plusprod_' + res.prod.OffProdCode + '_' + res.prod.OffQuantity + '_' + res.prod.OffLowerPrice + '" onclick=plusnumber(this.id)><i id="plussign_' + res.prod.OffProdCode + '_' + res.prod.OffQuantity + '" class="plus fa fa-plus"></i></a></div>'
+                                        )
+                                        $("#addprice").append(
+                                            '<h5 id="allprodprice_' + res.prod.OffProdCode + '">' + res.prod.OffLowerPrice + '</h5>'
+                                        )
+                                        if (res.prod.OffQuantity == 1) {
+                                            $("#plusprod_" + res.prod.OffProdCode + "_" + res.prod.OffQuantity + "_" + res.prod.OffLowerPrice).css("disabled", true);
+                                            $("#plussign_" + res.prod.OffProdCode + "_" + res.prod.OffQuantity).removeClass("plus");
+                                            $("#plussign_" + res.prod.OffProdCode + "_" + res.prod.OffQuantity).addClass("colorplus");
+                                        }
+                                    }
+                                    else if (quantity > 1) {
+                                        var allprice = quantity * (res.prod.OffLowerPrice);
+                                        var resprice = (res.prod.OffQuantity) * (res.prod.OffLowerPrice);
+                                        if (quantity < res.prod.OffQuantity) {
+                                            $("#btnadd").append(
+                                                '<div style="text-align:left;"><a id="minusprod_' + res.prod.OffProdCode + '_' + res.prod.OffQuantity + '_' + res.prod.OffLowerPrice + '" onclick="deleteitem(this.id)"><i id="trash_' + res.prod.OffProdCode + '_' + res.prod.OffQuantity + '" class="minus fa fa-minus"></i></a></div>' +
+                                                '<div style="text-align:center;"><span id="numofprod_' + res.prod.OffProdCode + '">' + quantity + '</span ></div > ' +
+                                                '<div style="text-align:right;"><a id="plusprod_' + res.prod.OffProdCode + '_' + res.prod.OffQuantity + '_' + res.prod.OffLowerPrice + '" onclick=plusnumber(this.id)><i id="plussign_' + res.prod.OffProdCode + '_' + res.prod.OffQuantity + '" class="plus fa fa-plus"></i></a></div>'
+                                            )
+                                            $("#addprice").append(
+                                                '<h5 id="allprodprice_' + res.prod.OffProdCode + '">' + allprice + '</h5>'
+                                            )
+                                        }
+                                        else if (quantity >= res.prod.Quantity) {
+                                            $("#btnadd").append(
+                                                '<div style="text-align:left;"><a id="minusprod_' + res.prod.OffProdCode + '_' + res.prod.OffQuantity + '_' + res.prod.OffLowerPrice + '" onclick="deleteitem(this.id)"><i id="trash_' + res.prod.OffProdCode + '_' + res.prod.OffQuantity + '" class="minus fa fa-minus"></i></a></div>' +
+                                                '<div style="text-align:center;"><span id="numofprod_' + res.prod.OffProdCode + '">' + res.prod.OffQuantity + '</span ></div > ' +
+                                                '<div style="text-align:right;"><a id="plusprod_' + res.prod.OffProdCode + '_' + res.prod.OffQuantity + '_' + res.prod.OffLowerPrice + '" onclick=plusnumber(this.id)><i id="plussign_' + res.prod.OffProdCode + '_' + res.prod.OffQuantity + '" class="fa fa-plus"></i></a></div>'
+                                            )
+                                            $("#addprice").append(
+                                                '<h5 id="allprodprice_' + res.prod.OffProdCode + '">' + resprice + '</h5>'
+                                            )
+                                            $("#plusprod_" + res.prod.OffProdCode + "_" + res.prod.OffQuantity + "_" + res.prod.OffLowerPrice).css("disabled", true);
+                                            $("#plussign_" + res.prod.OffProdCode + "_" + res.prod.OffQuantity).addClass("colorplus");
+                                        }
+                                    }
+                                }
+                            }
+                            else {
+                                if (res.prod.OffQuantity > 0) {
+                                    $("#btnadd").append(
+                                        '<a id="addtocard_' + res.prod.OffProdCode + '_' + res.prod.OffQuantity + '_' + res.prod.OffLowerPrice + '" onclick="addtocart(this.id)" class= "add-to-cart compare" > Add to Cart</a > '
+                                    )
+                                }
+                            }
+
+                        }
+                        else if (res.stat == false) {
+                            Swal.fire({
+                                title: '<strong>عملیات ناموفق</strong>',
+                                icon: 'error',
+                                html:
+                                    res.prod
+                            });
+                        }
+                    })
+
+                    .fail(function () {
+                        Swal.fire({
+                            title: '<strong>عملیات ناموفق</strong>',
+                            icon: 'error',
+                            html:
+                                'خطا در برقراری ارتباط با سرور'
+                        });
+                    })
+
+                    .always(function () {
+
+                    });
+                $.post("/Home/similaroff", { send: send[3] })
+
+                    .done(function (res) {
+                        if (res.stat == true) {
+
+
+                            $("#similars").empty();
+
+                            for (var item in res.prod) {
+
+                                var spaces = res.prod[item].OffName.replace(/ /g, "-");
+                                var percent = Math.round(((res.prod[item].OffMainPrice - res.prod[item].OffLowerPrice) / res.prod[item].OffMainPrice) * 100);
+                                var progress = Math.round((res.prod[item].OffSold / (res.prod[item].OffSold + res.prod[item].OffQuantity)) * 100);
+                                $("#similars").append(
+                                    //'<div>' +
+                                    //'<img src="/assets/img/3.jpg"/>' +
+                                    //'</div>'
+                                    '<div class="offproducts col-lg-3 ' + res.prod[item].OffProdBrand + ' ' + res.prod[item].OffProdColor + '">' +
+                                    '<div class="flexible product-single">' +
+                                    '<div class="product-title">' +
+                                    '<small><span> ' + res.prod[item].OffProdBrand + '</span ></small > ' +
+                                    '<small><a> ' + res.prod[item].OffProdCode + '</a ></small > ' +
+                                    '<h4 style="height:120px"><a href="http://emrooz.xyz/Home/PDetails/?char1=' + spaces + '&id=' + res.prod[item].OffProdCode + '&know=' + res.prod[item].OffSecHashed + '" > ' + res.prod[item].OffName + '</a ></h4 > ' +
+                                    '</div>' +
+                                    '<div class="product-thumb">' +
+                                    '<a href="http://emrooz.xyz/Home/PDetails/?char1=' + spaces + '&id=' + res.prod[item].OffProdCode + '&know=' + res.prod[item].OffSecHashed + '" ><img src="' + res.prod[item].OffProdImage + '" alt="" /></a>' +
+                                    '<div class="downsale"><span>-</span>' + percent + '%</div>' +
+                                    //'<div class="product-quick-view">' +
+                                    //'<a href="javascript:void(0);" data-toggle="modal" data-target="#quick-view">quick view</a>' +
+                                    //'</div>' +
+                                    '</div>' +
+                                    '<div class="product-price-rating">' +
+
+                                    '<span class="offproductsprice">' + res.prod[item].OffLowerPrice + '</span>' +
+                                    '<del>' + res.prod[item].OffMainPrice + '</del > ' +
+                                    '</div>' +
+                                    //'<div class="pull-right">' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<span class="rating-quantity">(0)</span>' +
+                                    //'</div>' +
+                                    '<div class="product-availability">' +
+                                    '<div class="progress">' +
+                                    '<div class="progress-bar" role="progressbar" aria-valuenow="' + progress + '" aria-valuemin="0" aria-valuemax="100" style="width:' + progress + '%;">' +
+                                    '</div>' +
+                                    '</div>' +
+                                    '<span>Already Sold: <span>' + res.prod[item].OffSold + '</span ></span > ' +
+                                    '<span>Available: <span>' + res.prod[item].OffQuantity + '</span ></span > ' +
+                                    '</div>' +
+                                    '<div class="example clock-wrapper">' +
+                                    '<div id="similaroff_' + res.prod[item].OffProdCode + '" class="clock"></div>' +
+                                    '</div>' +
+
+                                    '</div>' +
+                                    '</div>'
+                                )
+                                if (res.prod[item].OffEndTime != null) {
+                                    var match = /\/Date\((\d+)\)\//.exec(res.prod[item].OffEndTime),
+                                        num = match && parseInt(match[1], 10);
+                                    var flipid = $(this).attr("id");
+                                    
+                                    var now = new Date().getTime();
+                                    
+                                    var distance = Math.floor((num - now) / 1000);
+
+                                    var clock;
+                                    // Instantiate a counter
+                                    clock = new FlipClock($("#similaroff_" + res.prod[item].ProdUniCode), distance, {
+                                        clockFace: 'DailyCounter',
+                                        autoStart: true,
+                                        countdown: true
+                                    });
+                                }
+                            }
+                            if (res.prod.length > 3) {
+                                document.getElementById("similars").classList.add("four-items");
+                            }
+                            $(".four-items").slick({
+                                dots: true,
+                                list: false,
+                                autoplay: true,
+                                autoplaySpeed: 5000,
+                                infinite: true,
+                                speed: 700,
+                                slidesToShow: 4,
+                                slidesToScroll: 1,
+                                adaptiveHeight: true,
+                                arrows: false,
+                                prevArrow: '<i class="fa fa-angle-left"></i>',
+                                nextArrow: '<i class="fa fa-angle-right"></i>',
+                                responsive: [
+                                    {
+                                        breakpoint: 993,
+                                        settings: {
+                                            slidesToShow: 3,
+                                            slidesToScroll: 3,
+                                        }
+                                    },
+                                    {
+                                        breakpoint: 769,
+                                        settings: {
+                                            slidesToShow: 2,
+                                            slidesToScroll: 2,
+                                        }
+                                    },
+                                    {
+                                        breakpoint: 361,
+                                        settings: {
+                                            slidesToShow: 1,
+                                            slidesToScroll: 1,
+                                        }
+                                    }
+                                ]
+                            });
+                        }
+                    })
+
+                    .fail(function () {
+
+                    })
+
+                    .always(function () {
+
+                    });
+            }
+            else if (stringcode[0].length == 6) {
+                $.post("/Home/discountProd", { send: send[3] })
+
+                    .done(function (res) {
+                        if (res.stat == true) {
+                            var spaces = res.prod.subCategories.replace(/ /g, "-");
+                            $("#pimage").empty();
+                            $("#pimage").append(
+                                '<div>' +
+                                '<div>' +
+                                /*'<a class="venobox" data-gall="myGallery" href="assets/images/products/product-details/1.jpg"><i class="fa fa-search-plus"></i></a>'+*/
+                                '<img src="' + res.prod.ProductImage + '" width="100%" height:"100%" alt="" />' +
+                                '</div>' +
+                                '</div>'
+                            )
+                            $("#proddesc").append(
+                                '<h2 style="direction:rtl;text-align:right;">' + res.prod.Name + '</h2>'
+                            )
+                            var exul = document.getElementById("spect_" + res.prod.pkID);
+                            if (exul == null) {
+                                var ul = document.createElement('ul');
+                                ul.setAttribute("id", "spect_" + res.prod.pkID);
+                                document.getElementById("proddesc").appendChild(ul);
+                            }
+                            var twodot = res.prod.shortSpecs.split('&');
+                            var num = twodot.length;
+
+                            for (var i = 0; i < num; i += 2) {
+                                $("#spect_" + res.prod.pkID).append(
+
+                                    '<li style="direction:rtl;display:block;text-align:right;">' + twodot[i] + '<span style="margin-left:5em margin-right:5em">:</span>' + twodot[i + 1] + '</li > '
+                                )
+
+                            }
+                            $("#desc").append(
+                                '<p>' + res.prod.ProdDesc + '</p>'
+                            )
+                            var sp = res.prod.AllSpecs.split('&');
+                            var spleng = sp.length;
+
+                            for (var i = 0; i < spleng; i += 2) {
+                                $("#tblspecs").append(
+
+                                    '<tr style="direction:rtl;text-align:right;">' +
+
+                                    '<td><strong>' + sp[i + 1] + '</strong></td>' +
+                                    '<td>' + sp[i] + '</td > ' +
+                                    '</tr>'
+                                )
+
+                            }
+                            var spaces = res.prod.Name.replace(/ /g, "-");
+                            var newtitle = spaces;
+                            window.top.document.title = newtitle;
+                            if (res.prod.LowerPrice < 700000) {
+                                $("#freedelivery").remove();
+                            }
+                            $("#disclow").html(res.prod.LowerPrice);
+                            $("#discmain").html(res.prod.MainPrice);
+                            $("#speccolor").html(res.prod.ProdColor);
+                            if (res.prod.DiscQuantity <= 0) {
+                                $("#btnadd").remove();
+                                var newdiv = document.createElement('div');
+                                newdiv.setAttribute("id", "notexist");
+                                var newp = document.createElement('p');
+                                newp.setAttribute("id", "notexisttext");
+                                newp.innerHTML = "ناموجود";
+                                newdiv.appendChild(newp);
+                                document.getElementById("quantityprod").parentNode.insertBefore(newdiv, document.getElementById("quantityprod").nextSibling);
+                            }
+                            $("#breadcrumb").append(
+                                '<li><a href="/Home/Index">خانه <i class="fa fa-angle-left"></i></a></li>' +
+                                '<li><a href="/Home/Index#Events" target="_self" id="events_' + res.prod.fkEvent + '"/>رویداد ها <i class="fa fa-angle-left"></i></a></li>' +
+                                '<li><a href="http://emrooz.xyz/Home/Products/?name=' + res.prod.DiscountpkID + '&value=' + res.prod.EHashed + '" target="_self">' + res.prod.Titlee + ' <i class="fa fa-angle-left"></i></a></li>' +
+                                '<li><a href="http://emrooz.xyz/Home/Products/?event=' + res.prod.fkEvent + '&prod2=' + spaces + '&prod3=' + res.prod.hashed + '" target="_self">' + res.prod.subCategories + ' <i class="fa fa-angle-left"></i></a></li>' +
+                                '<li>' + res.prod.Name + '</li > '
+                            )
+                            if (res.prod.DiscQuantity < 10 && res.prod.DiscQuantity>0) {
+                                $("#quantityprod").append(
+                                    '<p style="color:red;text-align:right;">تنها ' + res.prod.DiscQuantity + ' عدد در انبار باقی مانده </p > '
+                                )
+                            }
+                            if (shopbasket != null) {
+                                if (res.prod.DiscQuantity > 0 && !items.includes(res.prod.ProdUniCode)) {
+
+                                    $("#btnadd").append(
+                                        '<a id="addtocard_' + res.prod.ProdUniCode + '_' + res.prod.DiscQuantity + '_' + res.prod.LowerPrice + '" onclick="addtocart(this.id)" class= "add-to-cart compare" > Add to Cart</a > '
+                                    )
+                                }
+                                else if (res.prod.DiscQuantity > 0 && items.includes(res.prod.ProdUniCode)) {
+
+                                    var quantity = items.filter(x => x == res.prod.ProdUniCode).length;
+                                    $("#btnadd").addClass("shadow");
+                                    if (quantity == 1) {
+                                        $("#btnadd").append(
+                                            '<div style="text-align:left;"><a id="minusprod_' + res.prod.ProdUniCode + '_' + res.prod.OffQuantity + '_' + res.prod.LowerPrice + '" onclick="deleteitem(this.id)"><i id="trash_' + res.prod.ProdUniCode + '_' + res.prod.DiscQuantity + '" class="minus fa fa-trash-o"></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="numofprod_' + res.prod.ProdUniCode + '">' + quantity + '</span ></div > ' +
+                                            '<div style="text-align:right;"><a id="plusprod_' + res.prod.ProdUniCode + '_' + res.prod.DiscQuantity + '_' + res.prod.LowerPrice + '" onclick=plusnumber(this.id)><i id="plussign_' + res.prod.ProdUniCode + '_' + res.prod.DiscQuantity + '" class="plus fa fa-plus"></i></a></div>'
+                                        )
+                                        $("#addprice").append(
+                                            '<h5 id="allprodprice_' + res.prod.ProdUniCode + '">' + res.prod.LowerPrice + '</h5>'
+                                        )
+                                        if (res.discprod.DiscQuantity == 1) {
+                                            $("#plusprod_" + res.prod.ProdUniCode + "_" + res.prod.DiscQuantity + "_" + res.prod.LowerPrice).css("disabled", true);
+                                            $("#plussign_" + res.prod.ProdUniCode + "_" + res.prod.DiscQuantity).removeClass("plus");
+                                            $("#plussign_" + res.prod.ProdUniCode + "_" + res.prod.DiscQuantity).addClass("colorplus");
+                                        }
+                                    }
+                                    else if (quantity > 1) {
+                                        var allprice = quantity * (res.prod.LowerPrice);
+                                        var resprice = (res.prod.DiscQuantity) * (res.prod.LowerPrice);
+                                        if (quantity < res.prod.DiscQuantity) {
+                                            $("#btnadd").append(
+                                                '<div style="text-align:left;"><a id="minusprod_' + res.prod.ProdUniCode + '_' + res.prod.DiscQuantity + '_' + res.prod.LowerPrice + '" onclick="deleteitem(this.id)"><i id="trash_' + res.prod.ProdUniCode + '_' + res.prod.DiscQuantity + '" class="minus fa fa-minus"></i></a></div>' +
+                                                '<div style="text-align:center;"><span id="numofprod_' + res.prod.ProdUniCode + '">' + quantity + '</span ></div > ' +
+                                                '<div style="text-align:right;"><a id="plusprod_' + res.prod.ProdUniCode + '_' + res.prod.DiscQuantity + '_' + res.prod.LowerPrice + '" onclick=plusnumber(this.id)><i id="plussign_' + res.prod.ProdUniCode + '_' + res.prod.DiscQuantity + '" class="plus fa fa-plus"></i></a></div>'
+                                            )
+                                            $("#addprice").append(
+                                                '<h5 id="allprodprice_' + res.prod.ProdUniCode + '">' + allprice + '</h5>'
+                                            )
+                                        }
+                                        else if (quantity >= res.prod.DiscQuantity) {
+                                            $("#btnadd").append(
+                                                '<div style="text-align:left;"><a id="minusprod_' + res.prod.ProdUniCode + '_' + res.prod.DiscQuantity + '_' + res.prod.LowerPrice + '" onclick="deleteitem(this.id)"><i id="trash_' + res.prod.ProdUniCode + '_' + res.prod.DiscQuantity + '" class="minus fa fa-minus"></i></a></div>' +
+                                                '<div style="text-align:center;"><span id="numofprod_' + res.prod.ProdUniCode + '">' + res.prod.DiscQuantity + '</span ></div > ' +
+                                                '<div style="text-align:right;"><a id="plusprod_' + res.prod.ProdUniCode + '_' + res.prod.DiscQuantity + '_' + res.prod.LowerPrice + '" onclick=plusnumber(this.id)><i id="plussign_' + res.prod.ProdUniCode + '_' + res.prod.DiscQuantity + '" class="fa fa-plus"></i></a></div>'
+                                            )
+                                            $("#addprice").append(
+                                                '<h5 id="allprodprice_' + res.prod.ProdUniCode + '">' + resprice + '</h5>'
+                                            )
+                                            $("#plusprod_" + res.prod.ProdUniCode + "_" + res.prod.DiscQuantity + "_" + res.prod.LowerPrice).css("disabled", true);
+                                            $("#plussign_" + res.prod.ProdUniCode + "_" + res.prod.DiscQuantity).addClass("colorplus");
+                                        }
+                                    }
+                                }
+                            }
+                            else {
+                                if (res.prod.DiscQuantity > 0) {
+                                    $("#btnadd").append(
+                                        '<a id="addtocard_' + res.prod.ProdUniCode + '_' + res.prod.DiscQuantity + '_' + res.prod.LowerPrice + '" onclick="addtocart(this.id)" class= "add-to-cart compare" > Add to Cart</a > '
+                                    )
+                                }
+                            }
+
+                        }
+                        else if (res.stat == false) {
+                            Swal.fire({
+                                title: '<strong>عملیات ناموفق</strong>',
+                                icon: 'error',
+                                html:
+                                    res.prod
+                            });
+                        }
+                    })
+
+                    .fail(function () {
+                        Swal.fire({
+                            title: '<strong>عملیات ناموفق</strong>',
+                            icon: 'error',
+                            html:
+                                'خطا در برقراری ارتباط با سرور'
+                        });
+                    })
+
+                    .always(function () {
+
+                    });
+                $.post("/Home/similardiscount", { send: send[3] })
+
+                    .done(function (res) {
+                        if (res.stat == true) {
+
+
+                            $("#similars").empty();
+
+                            for (var item in res.prod) {
+
+                                var spaces = res.prod[item].Name.replace(/ /g, "-");
+                                var percent = Math.round(((res.prod[item].MainPrice - res.prod[item].LowerPrice) / res.prod[item].MainPrice) * 100);
+                                var progress = Math.round((res.prod[item].DiscountSold / (res.prod[item].DiscountSold + res.prod[item].DiscQuantity)) * 100);
+                                $("#similars").append(
+                                    //'<div>' +
+                                    //'<img src="/assets/img/3.jpg"/>' +
+                                    //'</div>'
+                                    '<div class="addeddiscproducts col-lg-3 ' + res.prod[item].ProdBrand + ' ' + res.prod[item].ProdColor + '">' +
+                                    '<div class="flexible product-single">' +
+                                    '<div class="product-title">' +
+                                    '<small><span> ' + res.prod[item].ProdBrand + '</span ></small > ' +
+                                    '<small><a> ' + res.prod[item].ProdUniCode + '</a ></small > ' +
+                                    '<h4 style="height:120px"><a href="http://emrooz.xyz/Home/PDetails/?char1=' + spaces + '&id=' + res.prod[item].ProdUniCode + '&know=' + res.prod[item].discHashed + '" > ' + res.prod[item].Name + '</a ></h4 > ' +
+                                    '</div>' +
+                                    '<div class="product-thumb">' +
+                                    '<a href="http://emrooz.xyz/Home/PDetails/?char1=' + spaces + '&id=' + res.prod[item].ProdUniCode + '&know=' + res.prod[item].discHashed + '" ><img src="' + res.prod[item].ProductImage + '" alt="" /></a>' +
+                                    '<div class="downsale"><span>-</span>' + percent + '%</div>' +
+                                    //'<div class="product-quick-view">' +
+                                    //'<a href="javascript:void(0);" data-toggle="modal" data-target="#quick-view">quick view</a>' +
+                                    //'</div>' +
+                                    '</div>' +
+                                    '<div class="product-price-rating">' +
+
+                                    '<span class="discproductsprice">' + res.prod[item].LowerPrice + '</span>' +
+                                    '<del>' + res.prod[item].MainPrice + '</del > ' +
+                                    '</div>' +
+                                    //'<div class="pull-right">' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<i class="fa fa-star-o"></i>' +
+                                    //'<span class="rating-quantity">(0)</span>' +
+                                    //'</div>' +
+                                    '<div class="product-availability">' +
+                                    '<div class="progress">' +
+                                    '<div class="progress-bar" role="progressbar" aria-valuenow="' + progress + '" aria-valuemin="0" aria-valuemax="100" style="width:' + progress + '%;">' +
+                                    '</div>' +
+                                    '</div>' +
+                                    '<span>Already Sold: <span>' + res.prod[item].DiscountSold + '</span ></span > ' +
+                                    '<span>Available: <span>' + res.prod[item].DiscQuantity + '</span ></span > ' +
+                                    '</div>' +
+                                    '<div class="example clock-wrapper">' +
+                                    '<div id="similardisc_' + res.prod[item].ProdUniCode + '" class="clock"></div>' +
+                                    '</div>' +
+
+                                    '</div>' +
+                                    '</div>'
+                                )
+                                var match = /\/Date\((\d+)\)\//.exec(res.prod[item].EndDateTime),
+                                    num = match && parseInt(match[1], 10);
+                                var flipid = $(this).attr("id");
+                                
+                                var now = new Date().getTime();
+                                
+                                var distance = Math.floor((num - now) / 1000);
+
+                                var clock;
+                                // Instantiate a counter
+                                clock = new FlipClock($("#similardisc_" + res.prod[item].ProdUniCode), distance, {
+                                    clockFace: 'DailyCounter',
+                                    autoStart: true,
+                                    countdown: true
+                                });
+                            }
+                            if (res.prod.length > 3) {
+                                document.getElementById("similars").classList.add("four-items");
+                            }
+                            $(".four-items").slick({
+                                dots: true,
+                                list: false,
+                                autoplay: true,
+                                autoplaySpeed: 5000,
+                                infinite: true,
+                                speed: 700,
+                                slidesToShow: 4,
+                                slidesToScroll: 1,
+                                adaptiveHeight: true,
+                                arrows: false,
+                                prevArrow: '<i class="fa fa-angle-left"></i>',
+                                nextArrow: '<i class="fa fa-angle-right"></i>',
+                                responsive: [
+                                    {
+                                        breakpoint: 993,
+                                        settings: {
+                                            slidesToShow: 3,
+                                            slidesToScroll: 3,
+                                        }
+                                    },
+                                    {
+                                        breakpoint: 769,
+                                        settings: {
+                                            slidesToShow: 2,
+                                            slidesToScroll: 2,
+                                        }
+                                    },
+                                    {
+                                        breakpoint: 361,
+                                        settings: {
+                                            slidesToShow: 1,
+                                            slidesToScroll: 1,
+                                        }
+                                    }
+                                ]
+                            });
+                        }
+                    })
+
+                    .fail(function () {
+
+                    })
+
+                    .always(function () {
+
+                    });
+            }
+
+            //var map = new ol.Map({
+            //    layers: [
+            //        new ol.layer.Tile({
+            //            source: new ol.source.OSM()
+            //        })
+            //    ],
+            //    target: 'map',
+            //    view: new ol.View({
+            //        center: ol.proj.fromLonLat([50.878279, 34.642366]),
+            //        zoom: 4
+            //    })
+            //});
+            //var markers = new ol.layer.Vector({
+            //    source: new ol.source.Vector(),
+            //    style: new ol.style.Style({
+            //        image: new ol.style.Icon({
+            //            anchor: [0.5, 1],
+            //            src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Map_marker_font_awesome.svg/200px-Map_marker_font_awesome.svg.png'
+            //        })
+            //    })
+            //});
+            //map.addLayer(markers);
+
+            //var marker = new ol.Feature(new ol.geom.Point(ol.proj.fromLonLat([106.8478695, -6.1568562])));
+            //markers.getSource().addFeature(marker);
+            //function simpleReverseGeocoding(lon, lat) {
+            //    fetch('http://nominatim.openstreetmap.org/reverse?format=json&lon=' + lon + '&lat=' + lat).then(function (response) {
+            //        return response.json();
+            //    }).then(function (json) {
+            //        document.getElementById('address').innerHTML = json.display_name;
+            //    })
+            //}
+            //map.on('click', function (e) {
+            //    var coordinate = ol.proj.toLonLat(e.coordinate).map(function (val) {
+            //        return val.toFixed(6);
+            //    });
+            //    var lon = document.getElementById('lon').value = coordinate[0];
+            //    var lat = document.getElementById('lat').value = coordinate[1];
+            //    simpleReverseGeocoding(lon, lat);
+            //});
+            //document.getElementById('reversegeocoding').addEventListener('click', function (e) {
+            //    if (document.getElementById('lon').value && document.getElementById('lat').value) {
+            //        simpleReverseGeocoding(document.getElementById('lon').value, document.getElementById('lat').value);
+            //    }
+            //});
+
+        })
+        function addtocart(idd) {
+            
+            var values = idd.split('_');
+            var val = values[1];
+           
+            var quant = values[2];
+            var price = values[3];
+            var old = localStorage.getItem("basket");
+            if (old != null) {
+                localStorage.setItem("basket", old + "," + val);
+            }
+            else {
+                localStorage.setItem("basket", val);
+            }
+            updatebadge();
+            $("#btnadd").empty();
+            $("#btnadd").addClass("shadow");
+            $("#btnadd").append(
+                '<div style="text-align:left;"><a id="minusprod_' + val + '_' + quant +'_'+price+ '" onclick="deleteitem(this.id)"><i id="trash_' + val + '_' + quant + '" class="minus fa fa-trash-o"></i></a></div>' +
+                '<div style="text-align:center;"><span id="numofprod_' + val + '">1</span></div>' +
+                '<div style="text-align:right;"><a id="plusprod_' + val + '_' + quant + '_' + price + '" onclick=plusnumber(this.id)><i id="plussign_' + val + '_' + quant + '" class="plus fa fa-plus"></i></a></div>'
+            )
+            if (quant == 1) {
+                $("#plussign_" + val + "_" + quant).removeClass("plus");
+                $("#plussign_" + val + "_" + quant).addClass("colorplus");
+            }
+            $("#addprice").empty();
+            $("#addprice").append(
+                '<h5 id="allprodprice_'+val+'">'+price+'</h5>'
+            )
+
+        }
+        function plusnumber(idd) {
+           
+            var values = idd.split('_');
+            var val = values[1];
+            var quantnum = values[2];
+            var price = values[3];
+            var old = localStorage.getItem("basket");
+            var items = old.split(',');
+            var textnum = items.filter(x => x == val).length;
+
+            if (textnum < quantnum) {
+                var old = localStorage.getItem("basket");
+                if (old != null) {
+                    localStorage.setItem("basket", old + "," + val);
+                }
+                else {
+                    localStorage.setItem("basket", val);
+                }
+
+                if (textnum == quantnum - 1) {
+                    $("#plusprod_" + val + "_" + quantnum + "_" + price).css("disabled", true);
+                    $("#plussign_" + val + "_" + quantnum).removeClass("plus");
+                    $("#plussign_" + val + "_" + quantnum).addClass("colorplus");
+                }
+                if (textnum == 1) {
+                    $("#trash_" + val + "_" + quantnum).removeClass("fa fa-trash-o");
+                    $("#trash_" + val + "_" + quantnum).addClass("fa fa-minus");
+                }
+                $("#numofprod_" + val).html(textnum + 1);
+                $("#allprodprice_" + val).html((textnum + 1) * price);
+            }
+            else if (textnum == quantnum) {
+                $("#numofprod_" + val).html(textnum);
+                $("#allprodprice_" + val).html((textnum) * price);
+                $("#plusprod_" + val + "_" + quantnum + "_" + price).css("disabled", true);
+                $("#plussign_" + val + "_" + quantnum).removeClass("plus");
+                $("#plussign_" + val + "_" + quantnum).addClass("colorplus");
+                $("#trash_" + val + "_" + quantnum).removeClass("fa fa-trash-o");
+                $("#trash_" + val + "_" + quantnum).addClass("fa fa-minus");
+            }
+            updatebadge();
+        }
+        function deleteitem(idd) {
+
+            var values = idd.split('_');
+            var val = values[1];
+            
+            var quantnum = values[2];
+            var price = values[3];
+            var old = localStorage.getItem("basket");
+            var items = old.split(',');
+            var textnum = items.filter(x => x == val).length;
+
+            var array = old.split(',');
+            var index = array.indexOf(val);
+
+            if (index > -1) {
+
+                array.splice(index, 1);
+            }
+            else if (index < 0) {
+                $("#btnadd").empty();
+                $("#btnadd").removeClass("shadow");
+                if (quantnum > 0) {
+                    $("#btnadd").append(
+                        '<a id="addtocard_' + val + '_' + quantnum + '_' + price + '" onclick="addtocart(this.id)" class= "add-to-cart compare" > Add to Cart</a > '
+                    )
+                }
+                $("#addprice").empty();
+            }
+            
+            if (array.length>0) {
+                localStorage.setItem("basket", array);
+            }
+            else if (array.length==0) {
+                
+                localStorage.removeItem("basket");
+                $("#btnadd").removeClass("shadow");
+                $("#cartproducts").empty();
+                $("#cartproducts").removeClass("cart-dropdown");
+                $("#listcartproducts").empty();
+                $("#listcartproducts").removeClass("cart-dropdown");
+            }
+            if (textnum == 2) {
+                $("#trash_" + val + "_" + quantnum).removeClass("fa fa-minus");
+                $("#trash_" + val + "_" + quantnum).addClass("fa fa-trash-o");
+            }
+            if (textnum > 1) {
+
+                $("#numofprod_" + val).html(textnum - 1);
+                $("#allprodprice_" + val).html((textnum - 1) * price);
+                if (textnum != 2) {
+                    $("#trash_" + val + "_" + quantnum).removeClass("fa fa-trash-o");
+                    $("#trash_" + val + "_" + quantnum).addClass("fa fa-minus");
+                }
+            }
+            if (textnum == 1) {
+                $("#btnadd").empty();
+                $("#btnadd").removeClass("shadow");
+                if (quantnum > 0) {
+                    $("#btnadd").append(
+                        '<a id="addtocard_' + val + '_' + quantnum +'_'+price+ '" onclick="addtocart(this.id)" class= "add-to-cart compare" > Add to Cart</a > '
+                    )
+                }
+                $("#addprice").empty();
+            }
+            if (textnum == quantnum) {
+                $("#plussign_" + val + "_" + quantnum).addClass("plus");
+                $("#plussign_" + val + "_" + quantnum).removeClass("colorplus");
+            }
+            updatebadge();
+        }
+
+        function updatebadge() {
+            var shop = localStorage.getItem("basket");
+            var newitems = [];
+            if (shop != null) {
+                var tp = 0;
+                $("#cartproducts").addClass("cart-dropdown");
+                $("#listcartproducts").addClass("cart-dropdown");
+                var items = shop.split(',').map(Number);
+                document.getElementById("prodcart").innerHTML = items.length;
+                document.getElementById("prodcart").style.backgroundColor = "#e23e1d";
+                document.getElementById("listprodcart").innerHTML = items.length;
+                document.getElementById("listprodcart").style.backgroundColor = "#e23e1d";
+                var unique = [...new Set(items)].toString();
+                $(document).ready(function () {
+                    $.ajax({
+                        type: 'POST',
+                        url: "/Home/basket",
+                        data: { unique: unique },
+                        async: true,
+                        success: function (res) {
+                            if (res.stat == true) {
+
+                                $("#cartproducts").empty();
+                                $("#listcartproducts").empty();
+                                var ul = document.createElement("UL");
+                                ul.setAttribute("id", "ulcart");
+                                document.getElementById("cartproducts").appendChild(ul);
+                                var listul = document.createElement("UL");
+                                listul.setAttribute("id", "listulcart");
+                                document.getElementById("listcartproducts").appendChild(listul);
+                                if (res.prod.length > 0) {
+                                    for (var item in res.prod) {
+                                        $("#ulcart").append(
+                                            '<li id="licart_' + res.prod[item].UniqCode + '">' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="mini-cart-thumb">' +
+                                            '<a><img src="' + res.prod[item].MainImage + '" alt="" /></a>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8">' +
+                                            '<div class="mini-cart-heading">' +
+
+                                            '<h5>' + res.prod[item].Name + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="shadowcart">' +
+                                            '<div style="text-align:left;"><a id="minuscart_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '_' + res.prod[item].Price + '" onclick="deletelist(this.id)"><i class="minus" id="trashlist_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '" ></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="cartprod_' + res.prod[item].UniqCode + '"></span></div>' +
+                                            '<div style="text-align:right;"><a id="pluscart_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '_' + res.prod[item].Price + '" onclick=pluslist(this.id)><i id="pluscart_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '" class="plus fa fa-plus"></i></a></div>' +
+                                            '</div>' +
+                                            '</div>' +
+
+
+                                            '<div class="col-lg-8">' +
+                                            '<h5 id="cartprice_' + res.prod[item].UniqCode + '">' + res.prod[item].Price + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+
+                                            '</li>'
+                                        )
+                                        $("#listulcart").append(
+                                            '<li id="listlicart_' + res.prod[item].UniqCode + '">' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="mini-cart-thumb">' +
+                                            '<a><img src="' + res.prod[item].MainImage + '" alt="" /></a>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8">' +
+                                            '<div class="mini-cart-heading">' +
+
+                                            '<h5>' + res.prod[item].Name + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="shadowcart">' +
+                                            '<div style="text-align:left;"><a id="listminuscart_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '_' + res.prod[item].Price + '" onclick="deletelist(this.id)"><i class="minus" id="listtrashlist_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '" ></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="listcartprod_' + res.prod[item].UniqCode + '"></span></div>' +
+                                            '<div style="text-align:right;"><a id="listpluscart_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '_' + res.prod[item].Price + '" onclick=pluslist(this.id)><i id="listpluscart_' + res.prod[item].UniqCode + '_' + res.prod[item].Quantity + '" class="plus fa fa-plus"></i></a></div>' +
+                                            '</div>' +
+                                            '</div>' +
+
+
+                                            '<div class="col-lg-8">' +
+                                            '<h5 id="listcartprice_' + res.prod[item].UniqCode + '">' + res.prod[item].Price + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+
+                                            '</li>'
+                                        )
+                                        var quantity = items.filter(x => x == res.prod[item].UniqCode).length;
+                                        if (quantity >= res.prod[item].Quantity) {
+                                            document.getElementById("cartprod_" + res.prod[item].UniqCode).innerHTML = res.prod[item].Quantity;
+                                            document.getElementById("cartprice_" + res.prod[item].UniqCode).innerHTML = (res.prod[item].Quantity) * (res.prod[item].Price);
+                                            document.getElementById("listcartprod_" + res.prod[item].UniqCode).innerHTML = res.prod[item].Quantity;
+                                            document.getElementById("listcartprice_" + res.prod[item].UniqCode).innerHTML = (res.prod[item].Quantity) * (res.prod[item].Price);
+                                            tp += (res.prod[item].Quantity) * (res.prod[item].Price);
+                                            $("#trashlist_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("fa fa-minus");
+                                            $("#pluscart_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity + "_" + res.prod[item].Price).css("disabled", true);
+                                            $("#pluscart_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).removeClass("plus");
+                                            $("#pluscart_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("colorplus");
+                                            $("#listtrashlist_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("fa fa-minus");
+                                            $("#listpluscart_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity + "_" + res.prod[item].Price).css("disabled", true);
+                                            $("#listpluscart_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).removeClass("plus");
+                                            $("#listpluscart_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("colorplus");
+                                            for (var i = 0; i < res.prod[item].Quantity; i++) {
+                                                newitems.push(res.prod[item].UniqCode);
+                                            }
+                                        }
+                                        else if (quantity > 1 && quantity < res.prod[item].Quantity) {
+                                            document.getElementById("cartprod_" + res.prod[item].UniqCode).innerHTML = quantity;
+                                            document.getElementById("cartprice_" + res.prod[item].UniqCode).innerHTML = (quantity) * (res.prod[item].Price);
+                                            document.getElementById("listcartprod_" + res.prod[item].UniqCode).innerHTML = quantity;
+                                            document.getElementById("listcartprice_" + res.prod[item].UniqCode).innerHTML = (quantity) * (res.prod[item].Price);
+                                            tp += (quantity) * (res.prod[item].Price);
+                                            $("#trashlist_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("fa fa-minus");
+                                            $("#listtrashlist_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("fa fa-minus");
+                                            for (var i = 0; i < quantity; i++) {
+                                                newitems.push(res.prod[item].UniqCode);
+                                            }
+                                        }
+                                        else if (quantity == 1) {
+                                            document.getElementById("cartprod_" + res.prod[item].UniqCode).innerHTML = quantity;
+                                            document.getElementById("cartprice_" + res.prod[item].UniqCode).innerHTML = (quantity) * (res.prod[item].Price);
+                                            document.getElementById("listcartprod_" + res.prod[item].UniqCode).innerHTML = quantity;
+                                            document.getElementById("listcartprice_" + res.prod[item].UniqCode).innerHTML = (quantity) * (res.prod[item].Price);
+                                            tp += (quantity) * (res.prod[item].Price);
+                                            $("#trashlist_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("fa fa-trash-o");
+                                            $("#listtrashlist_" + res.prod[item].UniqCode + "_" + res.prod[item].Quantity).addClass("fa fa-trash-o");
+                                            newitems.push(res.prod[item].UniqCode);
+                                        }
+                                    }
+                                }
+                                if (res.offprod.length > 0) {
+                                    for (var item in res.offprod) {
+                                        $("#listulcart").append(
+                                            '<li id="listlicart_' + res.offprod[item].OffProdCode + '">' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="mini-cart-thumb">' +
+                                            '<a><img src="' + res.offprod[item].OffProdImage + '" alt="" /></a>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8">' +
+                                            '<div class="mini-cart-heading">' +
+
+                                            '<h5>' + res.offprod[item].OffName + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="shadowcart">' +
+                                            '<div style="text-align:left;"><a id="listminuscart_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '_' + res.offprod[item].OffLowerPrice + '" onclick="deletelist(this.id)"><i id="listtrashlist_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '" class="minus"></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="listcartprod_' + res.offprod[item].OffProdCode + '"></span></div>' +
+                                            '<div style="text-align:right;"><a id="listpluscart_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '_' + res.offprod[item].OffLowerPrice + '" onclick=pluslist(this.id)><i id="listpluscart_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '" class="plus fa fa-plus"></i></a></div>' +
+                                            '</div>' +
+                                            '</div>' +
+
+
+                                            '<div class="col-lg-8">' +
+                                            '<h5 id="listcartprice_' + res.offprod[item].OffProdCode + '">' + res.offprod[item].OffLowerPrice + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+
+                                            '</li>'
+                                        )
+                                        $("#ulcart").append(
+                                            '<li id="licart_' + res.offprod[item].OffProdCode + '">' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="mini-cart-thumb">' +
+                                            '<a><img src="' + res.offprod[item].OffProdImage + '" alt="" /></a>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8">' +
+                                            '<div class="mini-cart-heading">' +
+
+                                            '<h5>' + res.offprod[item].OffName + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="shadowcart">' +
+                                            '<div style="text-align:left;"><a id="minuscart_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '_' + res.offprod[item].OffLowerPrice + '" onclick="deletelist(this.id)"><i id="trashlist_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '" class="minus"></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="cartprod_' + res.offprod[item].OffProdCode + '"></span></div>' +
+                                            '<div style="text-align:right;"><a id="pluscart_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '_' + res.offprod[item].OffLowerPrice + '" onclick=pluslist(this.id)><i id="pluscart_' + res.offprod[item].OffProdCode + '_' + res.offprod[item].OffQuantity + '" class="plus fa fa-plus"></i></a></div>' +
+                                            '</div>' +
+                                            '</div>' +
+
+
+                                            '<div class="col-lg-8">' +
+                                            '<h5 id="cartprice_' + res.offprod[item].OffProdCode + '">' + res.offprod[item].OffLowerPrice + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+
+                                            '</li>'
+                                        )
+                                        var quantity = items.filter(x => x == res.offprod[item].OffProdCode).length;
+                                        if (quantity >= res.offprod[item].OffQuantity) {
+                                            document.getElementById("cartprod_" + res.offprod[item].OffProdCode).innerHTML = res.offprod[item].OffQuantity;
+                                            document.getElementById("cartprice_" + res.offprod[item].OffProdCode).innerHTML = (res.offprod[item].OffQuantity) * (res.offprod[item].OffLowerPrice);
+                                            document.getElementById("listcartprod_" + res.offprod[item].OffProdCode).innerHTML = res.offprod[item].OffQuantity;
+                                            document.getElementById("listcartprice_" + res.offprod[item].OffProdCode).innerHTML = (res.offprod[item].OffQuantity) * (res.offprod[item].OffLowerPrice);
+                                            tp += (res.offprod[item].OffQuantity) * (res.offprod[item].OffLowerPrice);
+                                            $("#trashlist_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("fa fa-minus");
+                                            $("#pluscart_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity + "_" + res.offprod[item].OffLowerPrice).css("disabled", true);
+                                            $("#pluscart_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).removeClass("plus");
+                                            $("#pluscart_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("colorplus");
+                                            $("#listtrashlist_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("fa fa-minus");
+                                            $("#listpluscart_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity + "_" + res.offprod[item].OffLowerPrice).css("disabled", true);
+                                            $("#listpluscart_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).removeClass("plus");
+                                            $("#listpluscart_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("colorplus");
+                                            for (var i = 0; i < res.offprod[item].OffQuantity; i++) {
+                                                newitems.push(res.offprod[item].OffProdCode);
+                                            }
+                                        }
+                                        else if (quantity > 1 && quantity < res.offprod[item].OffQuantity) {
+                                            document.getElementById("cartprod_" + res.offprod[item].OffProdCode).innerHTML = quantity;
+                                            document.getElementById("cartprice_" + res.offprod[item].OffProdCode).innerHTML = (quantity) * (res.offprod[item].OffLowerPrice);
+                                            document.getElementById("listcartprod_" + res.offprod[item].OffProdCode).innerHTML = quantity;
+                                            document.getElementById("listcartprice_" + res.offprod[item].OffProdCode).innerHTML = (quantity) * (res.offprod[item].OffLowerPrice);
+                                            tp += (quantity) * (res.offprod[item].OffLowerPrice);
+                                            $("#trashlist_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("fa fa-minus");
+                                            $("#listtrashlist_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("fa fa-minus");
+                                            for (var i = 0; i < quantity; i++) {
+                                                newitems.push(res.offprod[item].OffProdCode);
+                                            }
+                                        }
+                                        else if (quantity == 1) {
+                                            document.getElementById("cartprod_" + res.offprod[item].OffProdCode).innerHTML = quantity;
+                                            document.getElementById("cartprice_" + res.offprod[item].OffProdCode).innerHTML = (quantity) * (res.offprod[item].OffLowerPrice);
+                                            document.getElementById("listcartprod_" + res.offprod[item].OffProdCode).innerHTML = quantity;
+                                            document.getElementById("listcartprice_" + res.offprod[item].OffProdCode).innerHTML = (quantity) * (res.offprod[item].OffLowerPrice);
+                                            tp += (quantity) * (res.offprod[item].OffLowerPrice);
+                                            $("#trashlist_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("fa fa-trash-o");
+                                            $("#listtrashlist_" + res.offprod[item].OffProdCode + "_" + res.offprod[item].OffQuantity).addClass("fa fa-trash-o");
+                                            newitems.push(res.offprod[item].OffProdCode);
+                                        }
+                                    }
+                                }
+                                if (res.discprod.length > 0) {
+                                    for (var item in res.discprod) {
+                                        $("#ulcart").append(
+                                            '<li id="licart_' + res.discprod[item].ProdUniCode + '">' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="mini-cart-thumb">' +
+                                            '<a><img src="' + res.discprod[item].ProductImage + '" alt="" /></a>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8">' +
+                                            '<div class="mini-cart-heading">' +
+
+                                            '<h5>' + res.discprod[item].Name + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="shadowcart">' +
+                                            '<div style="text-align:left;"><a id="minuscart_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '_' + res.discprod[item].LowerPrice + '" onclick="deletelist(this.id)"><i id="trashlist_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '" class="minus"></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="cartprod_' + res.discprod[item].ProdUniCode + '"></span></div>' +
+                                            '<div style="text-align:right;"><a id="pluscart_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '_' + res.discprod[item].LowerPrice + '" onclick=pluslist(this.id)><i id="pluscart_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '" class="plus fa fa-plus"></i></a></div>' +
+                                            '</div>' +
+                                            '</div>' +
+
+
+                                            '<div class="col-lg-8">' +
+                                            '<h5 id="cartprice_' + res.discprod[item].ProdUniCode + '">' + res.discprod[item].LowerPrice + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+
+                                            '</li>'
+                                        )
+                                        $("#listulcart").append(
+                                            '<li id="listlicart_' + res.discprod[item].ProdUniCode + '">' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="mini-cart-thumb">' +
+                                            '<a><img src="' + res.discprod[item].ProductImage + '" alt="" /></a>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="col-lg-8">' +
+                                            '<div class="mini-cart-heading">' +
+
+                                            '<h5>' + res.discprod[item].Name + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '</div>' +
+                                            '<div class="row">' +
+                                            '<div class="col-lg-4">' +
+                                            '<div class="shadowcart">' +
+                                            '<div style="text-align:left;"><a id="listminuscart_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '_' + res.discprod[item].LowerPrice + '" onclick="deletelist(this.id)"><i id="listtrashlist_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '" class="minus"></i></a></div>' +
+                                            '<div style="text-align:center;"><span id="listcartprod_' + res.discprod[item].ProdUniCode + '"></span></div>' +
+                                            '<div style="text-align:right;"><a id="listpluscart_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '_' + res.discprod[item].LowerPrice + '" onclick=pluslist(this.id)><i id="listpluscart_' + res.discprod[item].ProdUniCode + '_' + res.discprod[item].DiscQuantity + '" class="plus fa fa-plus"></i></a></div>' +
+                                            '</div>' +
+                                            '</div>' +
+
+
+                                            '<div class="col-lg-8">' +
+                                            '<h5 id="listcartprice_' + res.discprod[item].ProdUniCode + '">' + res.discprod[item].LowerPrice + '</h5 > ' +
+                                            '</div>' +
+                                            '</div>' +
+
+                                            '</li>'
+                                        )
+                                        var quantity = items.filter(x => x == res.discprod[item].ProdUniCode).length;
+                                        if (quantity >= res.discprod[item].DiscQuantity) {
+                                            document.getElementById("cartprod_" + res.discprod[item].ProdUniCode).innerHTML = res.discprod[item].DiscQuantity;
+                                            document.getElementById("cartprice_" + res.discprod[item].ProdUniCode).innerHTML = (res.discprod[item].DiscQuantity) * (res.discprod[item].LowerPrice);
+                                            document.getElementById("listcartprod_" + res.discprod[item].ProdUniCode).innerHTML = res.discprod[item].DiscQuantity;
+                                            document.getElementById("listcartprice_" + res.discprod[item].ProdUniCode).innerHTML = (res.discprod[item].DiscQuantity) * (res.discprod[item].LowerPrice);
+                                            tp += (res.discprod[item].DiscQuantity) * (res.discprod[item].LowerPrice);
+                                            $("#trashlist_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("fa fa-minus");
+                                            $("#pluscart_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity + "_" + res.discprod[item].LowerPrice).css("disabled", true);
+                                            $("#pluscart_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).removeClass("plus");
+                                            $("#pluscart_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("colorplus");
+                                            $("#listtrashlist_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("fa fa-minus");
+                                            $("#listpluscart_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity + "_" + res.discprod[item].LowerPrice).css("disabled", true);
+                                            $("#listpluscart_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).removeClass("plus");
+                                            $("#listpluscart_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("colorplus");
+                                            for (var i = 0; i < res.discprod[item].DiscQuantity; i++) {
+                                                newitems.push(res.discprod[item].ProdUniCode);
+                                            }
+                                        }
+                                        else if (quantity > 1 && quantity < res.discprod[item].DiscQuantity) {
+                                            document.getElementById("cartprod_" + res.discprod[item].ProdUniCode).innerHTML = quantity;
+                                            document.getElementById("cartprice_" + res.discprod[item].ProdUniCode).innerHTML = (quantity) * (res.discprod[item].LowerPrice);
+                                            document.getElementById("listcartprod_" + res.discprod[item].ProdUniCode).innerHTML = quantity;
+                                            document.getElementById("listcartprice_" + res.discprod[item].ProdUniCode).innerHTML = (quantity) * (res.discprod[item].LowerPrice);
+                                            tp += (quantity) * (res.discprod[item].LowerPrice);
+                                            $("#trashlist_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("fa fa-minus");
+                                            $("#listtrashlist_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("fa fa-minus");
+                                            for (var i = 0; i < quantity; i++) {
+                                                newitems.push(res.discprod[item].ProdUniCode);
+                                            }
+                                        }
+                                        else if (quantity == 1) {
+                                            document.getElementById("cartprod_" + res.discprod[item].ProdUniCode).innerHTML = quantity;
+                                            document.getElementById("cartprice_" + res.discprod[item].ProdUniCode).innerHTML = (quantity) * (res.discprod[item].LowerPrice);
+                                            document.getElementById("listcartprod_" + res.discprod[item].ProdUniCode).innerHTML = quantity;
+                                            document.getElementById("listcartprice_" + res.discprod[item].ProdUniCode).innerHTML = (quantity) * (res.discprod[item].LowerPrice);
+                                            tp += (quantity) * (res.discprod[item].LowerPrice);
+                                            $("#trashlist_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("fa fa-trash-o");
+                                            $("#listtrashlist_" + res.discprod[item].ProdUniCode + "_" + res.discprod[item].DiscQuantity).addClass("fa fa-trash-o");
+                                            newitems.push(res.discprod[item].ProdUniCode);
+                                        }
+                                    }
+                                }
+                                $("#cartproducts").append(
+                                    '<div class="minicart-total fix">'+
+                                        '<span class="pull-left">total:</span>'+
+                                        '<span id="totalprice" class="pull-right">'+tp+'</span>'+
+                                    '</div>'
+                                )
+                                $("#listcartproducts").append(
+                                    '<div class="minicart-total fix">' +
+                                    '<span class="pull-left">total:</span>' +
+                                    '<span id="listtotalprice" class="pull-right">' + tp + '</span>' +
+                                    '</div>'
+                                )
+                                $("#cartproducts").append(
+                                     '<div class="mini-cart-checkout">'+
+                                                '<a href="http://emrooz.xyz/Home/card" class="btn-common view-cart">VIEW CARD</a>'+
+                                                '<a href="http://emrooz.xyz/Home/address" class="btn-common checkout mt-10">CHECK OUT</a>'+
+                                            '</div>'
+                                )
+                                $("#listcartproducts").append(
+                                    '<div class="mini-cart-checkout">' +
+                                    '<a href="http://emrooz.xyz/Home/card" class="btn-common view-cart">VIEW CARD</a>' +
+                                    '<a href="http://emrooz.xyz/Home/card" class="btn-common checkout mt-10">CHECK OUT</a>' +
+                                    '</div>'
+                                )
+                                var resitems = newitems.toString();
+                                var numitems = resitems.split(',');
+                                localStorage.setItem("basket", newitems);
+                                
+                                document.getElementById("prodcart").innerHTML = numitems.length;
+                                document.getElementById("prodcart").style.backgroundColor = "#e23e1d";
+                                document.getElementById("listprodcart").innerHTML = numitems.length;
+                                document.getElementById("listprodcart").style.backgroundColor = "#e23e1d";
+                            }
+                            else {
+                                Swal.fire({
+                                    title: '<strong>عملیات ناموفق</strong>',
+                                    icon: 'error',
+                                    html:
+                                        res.prod
+                                });
+                            }
+                        },
+                        error: function () {
+                            Swal.fire({
+                                title: '<strong>عملیات ناموفق</strong>',
+                                icon: 'error',
+                                html:
+                                    'خطا در برقراری ارتباط با سرور'
+                            });
+                        },
+                        complete: function () {
+
+                        }
+                    })
+                })
+            }
+            else {
+                
+                document.getElementById("prodcart").innerHTML = "";
+                document.getElementById("prodcart").style.backgroundColor = "transparent";
+                document.getElementById("listprodcart").innerHTML = "";
+                document.getElementById("listprodcart").style.backgroundColor = "transparent";
+            }
+        }
+        function pluslist(idd) {
+
+            var values = idd.split('_');
+            var val = values[1];
+            var quantnum = values[2];
+            var price = values[3];
+            var old = localStorage.getItem("basket");
+            var items = old.split(',');
+            var textnum = items.filter(x => x == val).length;
+
+            if (textnum < quantnum) {
+                var old = localStorage.getItem("basket");
+                if (old != null) {
+                    localStorage.setItem("basket", old + "," + val);
+                }
+                else {
+                    localStorage.setItem("basket", val);
+                }
+
+                if (textnum == quantnum - 1) {
+                    $("#pluscart_" + val + "_" + quantnum + "_" + price).css("disabled", true);
+                    $("#plusprod_" + val + "_" + quantnum + "_" + price).css("disabled", true);
+                    $("#pluscart_" + val + "_" + quantnum).removeClass("plus");
+                    $("#plussign_" + val + "_" + quantnum).removeClass("plus");
+                    $("#pluscart_" + val + "_" + quantnum).addClass("colorplus");
+                    $("#plussign_" + val + "_" + quantnum).addClass("colorplus");
+                    $("#listpluscart_" + val + "_" + quantnum + "_" + price).css("disabled", true);
+
+                    $("#listpluscart_" + val + "_" + quantnum).removeClass("plus");
+
+                    $("#listpluscart_" + val + "_" + quantnum).addClass("colorplus");
+
+                }
+                if (textnum == 1) {
+                    $("#trashlist_" + val + "_" + quantnum).removeClass("fa fa-trash-o");
+                    $("#trashlist_" + val + "_" + quantnum).addClass("fa fa-minus");
+                    $("#listtrashlist_" + val + "_" + quantnum).removeClass("fa fa-trash-o");
+                    $("#listtrashlist_" + val + "_" + quantnum).addClass("fa fa-minus");
+                    $("#trash_" + val + "_" + quantnum).removeClass("fa fa-trash-o");
+                    $("#trash_" + val + "_" + quantnum).addClass("fa fa-minus");
+                }
+                $("#cartprod_" + val).html(textnum + 1);
+                $("#listcartprod_" + val).html(textnum + 1);
+                $("#numofprod_" + val).html(textnum + 1);
+                $("#cartprice_" + val).html((textnum + 1) * (price));
+                $("#listcartprice_" + val).html((textnum + 1) * (price));
+                $("#allprodprice_" + val).html((textnum + 1) * price);
+                var num = localStorage.getItem("basket");
+                var numitems = num.split(',');
+                document.getElementById("prodcart").innerHTML = numitems.length;
+                document.getElementById("listprodcart").innerHTML = numitems.length;
+            }
+            else if (textnum == quantnum) {
+                var cur = (textnum - (parseInt($("#cartprod_" + val).html()))) * parseInt(price);
+                var cur = (textnum - (parseInt($("#listcartprod_" + val).html()))) * parseInt(price);
+                tp += cur;
+                $("#totalprice").html(tp);
+                $("#listtotalprice").html(tp);
+                if (val == stringcode[0]) {
+                    $("#numofprod_" + val).html(textnum);
+                    $("#allprodprice_" + val).html((textnum) * price);
+                    $("#plusprod_" + val + "_" + quantnum + "_" + price).css("disabled", true);
+                    $("#plussign_" + val + "_" + quantnum).removeClass("plus");
+                    $("#plussign_" + val + "_" + quantnum).addClass("colorplus");
+                    $("#trash_" + val + "_" + quantnum).removeClass("fa fa-trash-o");
+                    $("#trash_" + val + "_" + quantnum).addClass("fa fa-minus");
+                }
+                $("#cartprod_" + val).html(textnum);
+                $("#cartprice_" + val).html((textnum) * (price));
+                $("#pluscart_" + val + "_" + quantnum + "_" + price).css("disabled", true);
+                $("#pluscart_" + val + "_" + quantnum).removeClass("plus");
+                $("#pluscart_" + val + "_" + quantnum).addClass("colorplus");
+                $("#trashlist_" + val + "_" + quantnum).removeClass("fa fa-trash-o");
+                $("#trashlist_" + val + "_" + quantnum).addClass("fa fa-minus");
+                $("#listcartprod_" + val).html(textnum);
+                $("#listcartprice_" + val).html((textnum) * (price));
+                $("#listpluscart_" + val + "_" + quantnum + "_" + price).css("disabled", true);
+                $("#listpluscart_" + val + "_" + quantnum).removeClass("plus");
+                $("#listpluscart_" + val + "_" + quantnum).addClass("colorplus");
+                $("#listtrashlist_" + val + "_" + quantnum).removeClass("fa fa-trash-o");
+                $("#listtrashlist_" + val + "_" + quantnum).addClass("fa fa-minus");
+            }
+            updatebadge();
+        }
+        function deletelist(idd) {
+            var values = idd.split('_');
+            var val = values[1];
+            
+            var quantnum = values[2];
+            var price = values[3];
+            var old = localStorage.getItem("basket");
+            var items = old.split(',');
+            var textnum = items.filter(x => x == val).length;
+
+            var array = old.split(',');
+            var index = array.indexOf(val);
+
+            if (index > -1) {
+
+                array.splice(index, 1);
+            }
+            else if (index < 0) {
+                if (val == stringcode[0]) {
+                    $("#btnadd").empty();
+                    $("#btnadd").removeClass("shadow");
+                    if (quantnum > 0) {
+                        $("#btnadd").append(
+                            '<a id="addtocard_' + val + '_' + quantnum + '_' + price + '" onclick="addtocart(this.id)" class= "add-to-cart compare" > Add to Cart</a > '
+                        )
+                    }
+                    $("#addprice").empty();
+
+                }
+                $("#licart_" + val).remove();
+                $("#listlicart_" + val).remove();
+            }
+            
+            if (array.length > 0) {
+                localStorage.setItem("basket", array);
+                document.getElementById("prodcart").innerHTML = array.length;
+                document.getElementById("prodcart").style.backgroundColor = "#e23e1d";
+                document.getElementById("listprodcart").innerHTML = array.length;
+                document.getElementById("listprodcart").style.backgroundColor = "#e23e1d";
+            }
+            else if (array.length == 0) {
+                
+                localStorage.removeItem("basket");
+                $("#btnadd").removeClass("shadow");
+                $("#cartproducts").empty();
+                $("#cartproducts").removeClass("cart-dropdown");
+                $("#listcartproducts").empty();
+                $("#listcartproducts").removeClass("cart-dropdown");
+                document.getElementById("prodcart").innerHTML = "";
+                document.getElementById("prodcart").style.backgroundColor = "transparent";
+                document.getElementById("listprodcart").innerHTML = "";
+                document.getElementById("listprodcart").style.backgroundColor = "transparent";
+            }
+            if (textnum == 2) {
+                $("#trashlist_" + val + "_" + quantnum).removeClass("fa fa-minus");
+                $("#trashlist_" + val + "_" + quantnum).addClass("fa fa-trash-o");
+                $("#listtrashlist_" + val + "_" + quantnum).removeClass("fa fa-minus");
+                $("#listtrashlist_" + val + "_" + quantnum).addClass("fa fa-trash-o");
+                $("#trash_" + val + "_" + quantnum).removeClass("fa fa-minus");
+                $("#trash_" + val + "_" + quantnum).addClass("fa fa-trash-o");
+            }
+            if (textnum > 1) {
+
+                $("#cartprod_" + val).html(textnum - 1);
+                $("#listcartprod_" + val).html(textnum - 1);
+                $("#numofprod_" + val).html(textnum - 1);
+                $("#cartprice_" + val).html((textnum - 1) * (price));
+                $("#listcartprice_" + val).html((textnum - 1) * (price));
+                $("#allprodprice_" + val).html((textnum - 1) * price);
+                $("#pluscart_" + val + "_" + quantnum).addClass("plus");
+                $("#pluscart_" + val + "_" + quantnum).removeClass("colorplus");
+                $("#listpluscart_" + val + "_" + quantnum).addClass("plus");
+                $("#listpluscart_" + val + "_" + quantnum).removeClass("colorplus");
+                if (val == stringcode[0]) {
+                    $("#plussign_" + val + "_" + quantnum).addClass("plus");
+                    $("#plussign_" + val + "_" + quantnum).removeClass("colorplus");
+                }
+            }
+            if (textnum == 1) {
+                if (val == stringcode[0]) {
+                    $("#btnadd").empty();
+                    $("#btnadd").removeClass("shadow");
+                    if (quantnum > 0) {
+                        $("#btnadd").append(
+                            '<a id="addtocard_' + val + '_' + quantnum + '_' + price + '" onclick="addtocart(this.id)" class= "add-to-cart compare" > Add to Cart</a > '
+                        )
+                    }
+                    $("#addprice").empty();
+                }
+                $("#licart_" + val).remove();
+                $("#listlicart_" + val).remove();
+
+
+            }
+            if (textnum == quantnum) {
+                $("#pluscart_" + val + "_" + quantnum).addClass("plus");
+                $("#listpluscart_" + val + "_" + quantnum).addClass("plus");
+                $("#plussign_" + val + "_" + quantnum).addClass("plus");
+                $("#pluscart_" + val + "_" + quantnum).removeClass("colorplus");
+                $("#listpluscart_" + val + "_" + quantnum).removeClass("colorplus");
+                $("#plussign_" + val + "_" + quantnum).removeClass("colorplus");
+            }
+            updatebadge();
+        }
+        function hide() {
+            document.getElementById("cartproducts").style.display = "none";
+            document.getElementById("listcartproducts").style.display = "none";
+        }
+        function drop() {
+            document.getElementById("cartproducts").style.display = "block";
+            document.getElementById("listcartproducts").style.display = "block";
+        }
+
+        $(document).ready(function () {
+            var req = $.parseJSON($.ajax({
+
+                type: "POST",
+                url: "/Home/allproducts",
+                async: false
+
+            }).responseText);
+
+            $("#myInput").prop('disabled', true);
+
+            $("#catsearch").on("change", function () {
+                var selected = $("#catsearch").val();
+                document.getElementById("myInput").value = "";
+                switch (selected) {
+                    case "تمامی محصولات":
+                        $("#myInput").prop('disabled', false);
+                        var allproducts = req.all;
+                        break;
+                    case "محصولات تخفیف دار":
+                        $("#myInput").prop('disabled', false);
+                        var allproducts = req.disc;
+                        break;
+                    case "رویدادها و طرح ها":
+                        $("#myInput").prop('disabled', false);
+                        var allproducts = req.events;
+                        break;
+                    case "انتخاب دسته":
+                        $("#myInput").prop('disabled', true);
+                        break;
+                }
+
+
+                function autocomplete(inp, arr) {
+                    /*the autocomplete function takes two arguments,
+                    the text field element and an array of possible autocompleted values:*/
+                    var currentFocus;
+                    /*execute a function when someone writes in the text field:*/
+                    inp.addEventListener("input", function (e) {
+                        var a, b, i, val = this.value;
+                        /*close any already open lists of autocompleted values*/
+                        closeAllLists();
+                        if (!val) { return false; }
+                        currentFocus = -1;
+                        /*create a DIV element that will contain the items (values):*/
+                        a = document.createElement("DIV");
+                        a.setAttribute("id", this.id + "autocomplete-list");
+                        a.setAttribute("class", "autocomplete-items");
+                        /*append the DIV element as a child of the autocomplete container:*/
+                        this.parentNode.appendChild(a);
+                        /*for each item in the array...*/
+                        for (i = 0; i < arr.length; i++) {
+                            /*check if the item starts with the same letters as the text field value:*/
+                            if (arr[i].toUpperCase().includes(val.toUpperCase())) {
+                                /*create a DIV element for each matching element:*/
+                                b = document.createElement("DIV");
+                                var text = "";
+
+                                var regEscape = v => v.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
+                                var regex = new RegExp(regEscape(val), "gi");
+                                var result = arr[i].split(regex);
+                                var matchh = arr[i].match(regex);
+
+                                for (var j = 0; j < matchh.length; j++) {
+                                    text += result[j] + "<strong>" + matchh[j] + "</strong>"
+                                }
+                                text += result[result.length - 1];
+                                /*make the matching letters bold:*/
+                                b.innerHTML = text;
+
+                                /*insert a input field that will hold the current array item's value:*/
+                                b.innerHTML += "<input type='hidden' value='" + arr[i] + "'>";
+                                /*execute a function when someone clicks on the item value (DIV element):*/
+                                b.addEventListener("click", function (e) {
+                                    /*insert the value for the autocomplete text field:*/
+                                    inp.value = this.getElementsByTagName("input")[0].value;
+                                    /*close the list of autocompleted values,
+                                    (or any other open lists of autocompleted values:*/
+                                    closeAllLists();
+                                });
+                                a.appendChild(b);
+                            }
+                        }
+                    });
+                    /*execute a function presses a key on the keyboard:*/
+                    inp.addEventListener("keydown", function (e) {
+                        var x = document.getElementById(this.id + "autocomplete-list");
+                        if (x) x = x.getElementsByTagName("div");
+                        if (e.keyCode == 40) {
+                            /*If the arrow DOWN key is pressed,
+                            increase the currentFocus variable:*/
+                            currentFocus++;
+                            /*and and make the current item more visible:*/
+                            addActive(x);
+                        } else if (e.keyCode == 38) { //up
+                            /*If the arrow UP key is pressed,
+                            decrease the currentFocus variable:*/
+                            currentFocus--;
+                            /*and and make the current item more visible:*/
+                            addActive(x);
+                        } else if (e.keyCode == 13) {
+                            /*If the ENTER key is pressed, prevent the form from being submitted,*/
+                            e.preventDefault();
+                            if (currentFocus > -1) {
+                                /*and simulate a click on the "active" item:*/
+                                if (x) x[currentFocus].click();
+                            }
+                        }
+                    });
+                    function addActive(x) {
+                        /*a function to classify an item as "active":*/
+                        if (!x) return false;
+                        /*start by removing the "active" class on all items:*/
+                        removeActive(x);
+                        if (currentFocus >= x.length) currentFocus = 0;
+                        if (currentFocus < 0) currentFocus = (x.length - 1);
+                        /*add class "autocomplete-active":*/
+                        x[currentFocus].classList.add("autocomplete-active");
+                    }
+                    function removeActive(x) {
+                        /*a function to remove the "active" class from all autocomplete items:*/
+                        for (var i = 0; i < x.length; i++) {
+                            x[i].classList.remove("autocomplete-active");
+                        }
+                    }
+                    function closeAllLists(elmnt) {
+                        /*close all autocomplete lists in the document,
+                        except the one passed as an argument:*/
+                        var x = document.getElementsByClassName("autocomplete-items");
+                        for (var i = 0; i < x.length; i++) {
+                            if (elmnt != x[i] && elmnt != inp) {
+                                x[i].parentNode.removeChild(x[i]);
+                            }
+                        }
+                    }
+                    /*execute a function when someone clicks in the document:*/
+                    document.addEventListener("click", function (e) {
+                        closeAllLists(e.target);
+                    });
+                }
+                autocomplete(document.getElementById("myInput"), allproducts);
+            })
+            $("#btnsearch").on("click", function (e) {
+                e.preventDefault();
+
+                var choose = document.getElementById("myInput").value;
+                
+                $.post("/Home/searchresult", { ls: choose })
+
+                    .done(function (res) {
+                        var spaces = res[1].replace(/ /g, "-");
+                        window.open("http://emrooz.xyz/Home/PDetails/?first=" + spaces + "&second=" + res[2] + "&third=" + res[3], target = "_blank");
+
+                    })
+
+                    .fail(function () {
+
+                    })
+
+                    .always(function () {
+
+                    });
+            })
+
+            var req = $.parseJSON($.ajax({
+
+                type: "POST",
+                url: "/Home/allproducts",
+                async: false
+
+            }).responseText);
+            $("#myInputmob").prop('disabled', true);
+
+            $("#catsearchmob").on("change", function () {
+                var selected = $("#catsearchmob").val();
+                document.getElementById("myInputmob").value = "";
+                switch (selected) {
+                    case "تمامی محصولات":
+                        $("#myInputmob").prop('disabled', false);
+                        var allproducts = req.all;
+                        break;
+                    case "محصولات تخفیف دار":
+                        $("#myInputmob").prop('disabled', false);
+                        var allproducts = req.disc;
+                        break;
+                    case "رویدادها و طرح ها":
+                        $("#myInputmob").prop('disabled', false);
+                        var allproducts = req.events;
+                        break;
+                    case "انتخاب دسته":
+                        $("#myInputmob").prop('disabled', true);
+                        break;
+                }
+
+
+                function autocomplete(inp, arr) {
+                    /*the autocomplete function takes two arguments,
+                    the text field element and an array of possible autocompleted values:*/
+                    var currentFocus;
+                    /*execute a function when someone writes in the text field:*/
+                    inp.addEventListener("input", function (e) {
+                        var a, b, i, val = this.value;
+                        /*close any already open lists of autocompleted values*/
+                        closeAllLists();
+                        if (!val) { return false; }
+                        currentFocus = -1;
+                        /*create a DIV element that will contain the items (values):*/
+                        a = document.createElement("DIV");
+                        a.setAttribute("id", this.id + "autocomplete-list");
+                        a.setAttribute("class", "autocomplete-items");
+                        /*append the DIV element as a child of the autocomplete container:*/
+                        this.parentNode.appendChild(a);
+                        /*for each item in the array...*/
+                        for (i = 0; i < arr.length; i++) {
+                            /*check if the item starts with the same letters as the text field value:*/
+                            if (arr[i].toUpperCase().includes(val.toUpperCase())) {
+                                /*create a DIV element for each matching element:*/
+                                b = document.createElement("DIV");
+                                var text = "";
+
+                                var regEscape = v => v.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
+                                var regex = new RegExp(regEscape(val), "gi");
+                                var result = arr[i].split(regex);
+                                var matchh = arr[i].match(regex);
+
+                                for (var j = 0; j < matchh.length; j++) {
+                                    text += result[j] + "<strong>" + matchh[j] + "</strong>"
+                                }
+                                text += result[result.length - 1];
+                                /*make the matching letters bold:*/
+                                b.innerHTML = text;
+
+                                /*insert a input field that will hold the current array item's value:*/
+                                b.innerHTML += "<input type='hidden' value='" + arr[i] + "'>";
+                                /*execute a function when someone clicks on the item value (DIV element):*/
+                                b.addEventListener("click", function (e) {
+                                    /*insert the value for the autocomplete text field:*/
+                                    inp.value = this.getElementsByTagName("input")[0].value;
+                                    /*close the list of autocompleted values,
+                                    (or any other open lists of autocompleted values:*/
+                                    closeAllLists();
+                                });
+                                a.appendChild(b);
+                            }
+                        }
+                    });
+                    /*execute a function presses a key on the keyboard:*/
+                    inp.addEventListener("keydown", function (e) {
+                        var x = document.getElementById(this.id + "autocomplete-list");
+                        if (x) x = x.getElementsByTagName("div");
+                        if (e.keyCode == 40) {
+                            /*If the arrow DOWN key is pressed,
+                            increase the currentFocus variable:*/
+                            currentFocus++;
+                            /*and and make the current item more visible:*/
+                            addActive(x);
+                        } else if (e.keyCode == 38) { //up
+                            /*If the arrow UP key is pressed,
+                            decrease the currentFocus variable:*/
+                            currentFocus--;
+                            /*and and make the current item more visible:*/
+                            addActive(x);
+                        } else if (e.keyCode == 13) {
+                            /*If the ENTER key is pressed, prevent the form from being submitted,*/
+                            e.preventDefault();
+                            if (currentFocus > -1) {
+                                /*and simulate a click on the "active" item:*/
+                                if (x) x[currentFocus].click();
+                            }
+                        }
+                    });
+                    function addActive(x) {
+                        /*a function to classify an item as "active":*/
+                        if (!x) return false;
+                        /*start by removing the "active" class on all items:*/
+                        removeActive(x);
+                        if (currentFocus >= x.length) currentFocus = 0;
+                        if (currentFocus < 0) currentFocus = (x.length - 1);
+                        /*add class "autocomplete-active":*/
+                        x[currentFocus].classList.add("autocomplete-active");
+                    }
+                    function removeActive(x) {
+                        /*a function to remove the "active" class from all autocomplete items:*/
+                        for (var i = 0; i < x.length; i++) {
+                            x[i].classList.remove("autocomplete-active");
+                        }
+                    }
+                    function closeAllLists(elmnt) {
+                        /*close all autocomplete lists in the document,
+                        except the one passed as an argument:*/
+                        var x = document.getElementsByClassName("autocomplete-items");
+                        for (var i = 0; i < x.length; i++) {
+                            if (elmnt != x[i] && elmnt != inp) {
+                                x[i].parentNode.removeChild(x[i]);
+                            }
+                        }
+                    }
+                    /*execute a function when someone clicks in the document:*/
+                    document.addEventListener("click", function (e) {
+                        closeAllLists(e.target);
+                    });
+                }
+                autocomplete(document.getElementById("myInputmob"), allproducts);
+            })
+        })
+
+        $("#btnsearchmob").on("click", function (e) {
+            e.preventDefault();
+
+            var choose = document.getElementById("myInputmob").value;
+            
+            $.post("/Home/searchresult", { ls: choose })
+
+                .done(function (res) {
+                    var spaces = res[1].replace(/ /g, "-");
+                    window.open("http://emrooz.xyz/Home/PDetails/?first=" + spaces + "&second=" + res[2] + "&third=" + res[3], target = "_blank");
+
+                })
+
+                .fail(function () {
+
+                })
+
+                .always(function () {
+
+                });
+        })
+    </script>
+
+}
+

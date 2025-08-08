@@ -1,0 +1,299 @@
+﻿@using Market.Models;
+@{
+
+    Layout = "~/Views/Shared/CartLayout.cshtml";
+}
+
+@section callback{
+    
+    <script>
+        $("#shoppingarea").empty();
+        var s = '@ViewBag.Success';
+        var e = '@ViewBag.Message';
+        var userID=parseInt(e.split(':')[0]);
+        if (s == "1") {
+            window.localStorage.removeItem("basket");
+            $(".part").addClass("on");
+            Swal.fire({
+                title: '<strong>پرداخت موفق</strong>',
+                icon: 'success',
+                html:
+                    'کد رهگیری :'+
+                    e.split(':')[1]
+            });
+
+            $("#shoppingarea").append(
+                '<div class="container">' +
+                '<div class="row mt-10">' +
+                '<div class="col-lg-8">' +
+                '<h3 style="text-align:right;">سفارش شما</h3>' +
+                '<div class="list table-responsive">'+
+                    '<table style="direction:rtl">'+
+                        '<thead>'+
+                            '<tr>'+
+
+                                '<th style="text-align:right">نام محصول</th>'+
+
+                                '<th style="width:5%;text-align:center;">تعداد</th>'+
+                                '<th style="width:10%;text-align:left;">مجموع</th>'+
+
+                            '</tr>'+
+                        '</thead>'+
+                        '<tbody id="recordedorder">'+
+                        '</tbody>'+
+                    '</table>'+
+                '</div>'+
+                '</div>' +
+                '<div class="col-lg-4">' +
+                '<h3 style="text-align:right;">مشخصات سفارش دهنده</h3>' +
+                '<div class="table-responsive">'+
+                    '<table style="direction:rtl">'+
+                        '<thead>'+
+                            '<tr>'+
+                                '<th style="width:40%;text-align:right"></th>'+
+                                '<th style="text-align:right;"></th>'+
+                            '</tr>'+
+                        '</thead>'+
+                        '<tbody>'+
+                            '<tr>'+
+                                '<td>'+
+                                    '<h4 style="text-align:right">نام :</h4>'+
+                                '</td>'+
+                                '<td>'+
+                                    '<span id="ownername" class="cart-product-price"></span>'+
+                                '</td>'+
+                            '</tr>'+
+                            '<tr>'+
+                                '<td>'+
+                                    '<h4 style="text-align:right">نام خانوادگی :</h4>'+
+                                '</td>'+
+                                '<td>'+
+                                    '<span id="ownerfamily" class="cart-product-price"></span>'+
+                                '</td>'+
+                            '</tr>'+
+                            '<tr>'+
+                                '<td>'+
+                                    '<h4 style="text-align:right">کد ملی :</h4>'+
+                                '</td>'+
+                                '<td>'+
+                                    '<span id="ownerNCode" class="cart-product-price"></span>'+
+                                '</td>'+
+                            '</tr>'+
+                            '<tr>'+
+                                '<td>'+
+                                    '<h4 style="text-align:right">کد پستی :</h4>'+
+                                '</td>'+
+                                '<td>'+
+                                    '<span id="ownerpostalcode" class="cart-product-price"></span>'+
+                                '</td>'+
+                            '</tr>'+
+                            '<tr>'+
+                                '<td>'+
+                                    '<h4 style="text-align:right">نشانی :</h4>'+
+                                '</td>'+
+                                '<td>'+
+                                    '<span id="owneraddress" class="cart-product-price"></span>'+
+                                '</td>'+
+                            '</tr>'+
+                        '</tbody>'+
+                    '</table>'+
+                   
+                '</div>'+
+                '</div>'+
+                '</div>'+
+                '</div>'
+            )
+            var shop = e.split(':')[2];
+            var items = shop.split(',').map(Number);
+            var unique = [...new Set(items)].toString();
+            var tp = 0;
+            var newitems = [];
+            $(document).ready(function () {
+                $.ajax({
+                    type: 'POST',
+                    url: "/Home/buyinglist",
+                    data: { unique: unique },
+                    async: true,
+                    success: function (res) {
+                        if (res.stat == true) {
+                            if (res.prod.length > 0) {
+                                for (var item in res.prod) {
+                                    var quantity = items.filter(x => x == res.prod[item].UniqCode).length;
+                                    $("#recordedorder").append(
+                                        '<tr>' +
+
+                                        '<td>' +
+                                        '<div class="cart-product-name">' +
+                                        '<h5>' + res.prod[item].Name + '</h5>' +
+                                        '</div>' +
+                                        '</td>' +
+
+                                        '<td>' +
+                                        '<div class="cart-quantity-changer">' +
+
+                                        '<span id="recordedquant_' + res.prod[item].UniqCode + '">' + quantity+'</span > ' +
+
+                                        '</div>' +
+                                        '</td>' +
+                                        '<td style="text-align:center;">' +
+                                        '<span id="recordedprice_' + res.prod[item].UniqCode + '" class= "cart-product-price" >' + quantity * res.prod[item].Price+'</span > ' +
+                                        '</td>' +
+                                        '</tr>'
+                                    )
+                                    tp += quantity * res.prod[item].Price;
+                                }
+                            }
+                            if (res.discprod.length > 0) {
+                                for (var item in res.discprod) {
+                                    var quantity = items.filter(x => x == res.discprod[item].ProdUniCode).length;
+                                    $("#recordedorder").append(
+                                        '<tr>' +
+
+                                        '<td>' +
+                                        '<div class="cart-product-name">' +
+                                        '<h5>' + res.discprod[item].Name + '</h5>' +
+                                        '</div>' +
+                                        '</td>' +
+
+                                        '<td>' +
+                                        '<div class="cart-quantity-changer">' +
+
+                                        '<span id="recordedquant_' + res.discprod[item].ProdUniCode + '">' + quantity+'</span > ' +
+
+                                        '</div>' +
+                                        '</td>' +
+                                        '<td style="text-align:center;">' +
+                                        '<span id="recordedprice_' + res.discprod[item].ProdUniCode + '" class= "cart-product-price" >' + quantity * res.discprod[item].LowerPrice+'</span > ' +
+                                        '</td>' +
+                                        '</tr>'
+                                    )
+                                    tp += quantity * res.discprod[item].LowerPrice;
+                                }
+                            }
+                            if (res.offprod.length > 0) {
+                                for (var item in res.offprod) {
+                                    var quantity = items.filter(x => x == res.offprod[item].OffProdCode).length;
+                                    $("#recordedorder").append(
+                                        '<tr>' +
+
+                                        '<td>' +
+                                        '<div class="cart-product-name">' +
+                                        '<h5>' + res.offprod[item].OffName + '</h5>' +
+                                        '</div>' +
+                                        '</td>' +
+
+                                        '<td>' +
+                                        '<div class="cart-quantity-changer">' +
+
+                                        '<span id="recordedquant_' + res.offprod[item].OffProdCode + '">' + quantity+'</span > ' +
+
+                                        '</div>' +
+                                        '</td>' +
+                                        '<td style="text-align:center;">' +
+                                        '<span id="recordedprice_' + res.offprod[item].OffProdCode + '" class= "cart-product-price" >' + quantity * res.offprod[item].OffLowerPrice+'</span > ' +
+                                        '</td>' +
+                                        '</tr>'
+                                    )
+                                    tp += quantity * res.offprod[item].OffLowerPrice;
+                                }
+                            }
+                            $("#recordedorder").append(
+                                '<tr>' +
+
+                                '<td style="text-align:right;">' +
+                                '<div class="cart-product-name">' +
+                                '<h4>مجموع</h4>' +
+                                '</div>' +
+                                '</td>' +
+
+                                '<td>' +
+                                '<div class="cart-quantity-changer">' +
+
+                                '<span id="recordedquantsum">' + e.split(':')[1].split(',').length + '</span > ' +
+
+                                '</div>' +
+                                '</td>' +
+                                '<td style="text-align:center;">' +
+                                '<span id="recordedpricesum" class= "cart-product-price" >' + tp + '</span > ' +
+                                '</td>' +
+                                '</tr>'
+                            )
+                           
+                        }
+                        else if (res.stat == false) {
+                            Swal.fire({
+                                title: '<strong>عملیات ناموفق</strong>',
+                                icon: 'error',
+                                html:
+                                   res.prod
+                            });
+                        }
+                    },
+                    error: function () {
+
+                    },
+                    complete: function () {
+
+                    }
+                })
+                $.ajax({
+                    type: 'POST',
+                    url: "/Home/buyer",
+                    data: { userid: userID, basket: shop.split(',').toString() },
+                    async: true,
+                    success: function (res) {
+                        if (res.stat == true) {
+                            document.getElementById("ownername").innerHTML = res.user.Name;
+                            document.getElementById("ownerfamily").innerHTML = res.user.Family;
+                            document.getElementById("ownerNCode").innerHTML = res.user.NCode;
+                            document.getElementById("ownerpostalcode").innerHTML = res.user.PostalCode;
+                            document.getElementById("owneraddress").innerHTML = res.user.Location;
+                        }
+                    },
+                    error: function () {
+
+                    },
+                    complete: function () {
+
+                    }
+                })
+            })
+            
+           
+        }
+        else if (s == "0") {
+            var newbasket = localStorage.getItem("newbasket");
+            
+            $.post("/Home/cancelshopping", { basket: e })
+
+                .done(function (res) {
+                    if (res == true) {
+                        const swalWithBootstrapButtons = Swal.mixin({
+                            customClass: {
+                                confirmButton: "btn btn-success",
+                                cancelButton: "btn btn-danger"
+                            },
+                            buttonsStyling: false
+                        });
+                        swalWithBootstrapButtons.fire({
+                            title: "لغو خرید",
+                            text: "پرداخت انجام نشد.لطفا دوباره تلاش کنید",
+                            icon: "error"
+                        });
+                        localStorage.removeItem("newbasket");
+                    }
+                })
+
+                .fail(function () {
+
+                })
+
+                .always(function () {
+
+                })
+
+        }
+
+    </script>
+}
+

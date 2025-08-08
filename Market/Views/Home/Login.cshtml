@@ -1,0 +1,254 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no" />
+    <meta charset="utf-8" />
+    <title>Login</title>
+    <link href="~/assets/css/style.css" rel="stylesheet" />
+    <link href="~/assets/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="container">
+        <div class="background-container">
+            <img src="~/assets/img/moon2.png" alt="">
+            <div id="otpsec" style=" z-index: 9999; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);" class="smsdiv">
+                <div>
+                    <input type="text" id="otp" maxlength="11" oninput="warning(this.value)" onclick="setInputFilter()" placeholder="شماره همراه را وارد کنید" />
+                    <div id="code-v" style="display:block;color:red;font-size:13px;font-weight:400;padding-bottom:20px;"></div>
+                    @*<br />
+                        <input style="display:none" type="text" id="textsms" placeholder="رمز پیامک شده را وارد کنید" />
+                        <br />*@
+                </div>
+                <div>
+                    <button id="otpbtn" style="font-size: 15px; height: 40px" class="btn btn-primary" onclick="sendotp()">ارسال رمز یکبارمصرف<p class="timers" id="timer"></p></button>
+                    @*<button id="againotp" style="font-size: 15px; height: 40px; display:none" class="btn btn-primary" onclick="otpagain()">دریافت دوباره رمز <p class="timers" id="timer2"></p></button>*@
+                </div>
+                <button id="Enter" style="display:none" class="btn btn-success" onclick="enter()">ورود</button>
+            </div>
+            <div class="stars"></div>
+            <div class="twinkling"></div>
+            <div class="clouds"></div>
+
+        </div>
+
+    </div>
+    <script src="~/assets/js/jquery-3.6.4.min.js"></script>
+    <script src="~/assets/js/bootstrap.min.js"></script>
+
+    <script src="~/assets/js/sweetalert2.js"></script>
+    <script>
+        function warning(val) {
+
+            if (val.length < 11) {
+
+                document.getElementById("otp").style.color = "red";
+            }
+            else {
+                document.getElementById("otp").style.color = "green";
+            }
+
+        }
+        function sendotp() {
+
+            var phone = $("#otp").val();
+            
+            if (phone != "") {
+                localStorage.setItem("phoneNum", phone);
+            }
+            else if (phone == "") {
+               
+                var phone = localStorage.getItem("phoneNum");
+            }
+            var bodyId = 154971;
+            $("#otpbtn").prop("disabled", true);
+            $("#otp").prop("disabled", false);
+            $("#Enter").css("display", "block");
+            $("#Enter").prop("disabled", false);
+            document.getElementById("otp").value = "";
+            $("#otp").attr("placeholder", "");
+            $("#otp").attr("placeholder", "رمز پیامک شده را وارد کنید");
+
+            $(document).ready(function () {
+                $.post("/Home/SendOTP", { phone: phone, bodyId: bodyId })
+
+                    .done(function (res) {
+                        if (res.stat == true) {
+                            if (res.rec.Value.length > 3) {
+                                var testrec = res.rec.Value;
+
+                                timer(120);
+
+                                Swal.fire({
+                                    title: 'ارسال موفق',
+                                    icon: 'success',
+                                    html:
+                                        'پیام با موفقیت ارسال شد' +
+                                        res.rec.Value
+                                });
+
+                            }
+                            else if (res.rec.Value == "11") {
+                                Swal.fire({
+                                    title: 'ارسال ناموفق',
+                                    icon: 'error',
+                                    html:
+                                        'پیام ارسال نشد'
+
+                                });
+                            }
+                        }
+                        else {
+                            Swal.fire({
+                                title: 'ارسال ناموفق',
+                                icon: 'error',
+                                html:
+                                    res.rec
+
+                            });
+                        }
+                    })
+
+                    .fail(function () {
+                        Swal.fire({
+                            title: 'ارسال ناموفق',
+                            icon: 'error',
+                            html:
+                                'خطا در برقراری ارتباط با سرور'
+
+                        });
+                    })
+
+                    .always(function () {
+
+                    });
+            })
+        }
+        function timer(remaining) {
+            var timeron = true;
+            var m = Math.floor(remaining / 60);
+            var s = remaining % 60;
+
+            m = m < 10 ? '0' + m : m;
+            s = s < 10 ? '0' + s : s;
+            document.getElementById('otpbtn').innerHTML = m + ':' + s;
+
+            remaining -= 1;
+
+            if (remaining >= 0 && timeron) {
+
+                setTimeout(function () { timer(remaining) }, 1000);
+
+            }
+            if (remaining < 0) {
+                $("#otpbtn").prop("disabled", false);
+                $("#otpbtn").html("");
+                $("#otpbtn").html("دریافت دوباره رمز");
+                $("#otp").prop("disabled", true);
+                $("#Enter").css("display", "none");
+                $("#Enter").prop("disabled", true);
+            }
+
+            if (!timeron) {
+                // Do validate stuff here
+                alert(timeron);
+            }
+
+            // Do timeout stuff here
+
+        }
+        function enter() {
+            var a = document.getElementById("otpbtn").innerHTML;
+            var b = a.split(':');
+            var txt = $("#otp").val();
+            var phone = localStorage.getItem("phoneNum");
+            if (txt.length != 6) {
+                $("#code-v").html("رمز وارد شده باید 6 رقم باشد");
+            }
+            else {
+                if (parseInt(b[0]) > 0 || parseInt(b[1]) > 0) {
+                    $.ajax({
+                        type: 'POST',
+                        url: "/Home/Register",
+                        data: { phone: phone, code: txt },
+                        async: true,
+                        success: function (res) {
+                            if (res.stat == true) {
+                                if (res.statee == 1) {
+                                    var path = localStorage.getItem("path");
+                                    window.location.replace(path);
+                                }
+                                else if (res.statee == 2) {
+                                    Swal.fire({
+                                        title: 'رمز اشتباه',
+                                        icon: 'error',
+                                        html:
+                                            'رمز واردشده صحیح نیست'
+
+                                    });
+                                }
+                            }
+                            else {
+                                Swal.fire({
+                                    title: 'تلاش ناموفق',
+                                    icon: 'error',
+                                    html:
+                                        res.statee
+
+                                });
+                            }
+                        },
+                        error: function () {
+
+                        },
+                        complete: function () {
+
+                        }
+                    })
+                }
+            }
+        }
+        setInputFilter(document.getElementById("otp"), function (value) {
+            return /^\d*\.?\d*$/.test(value); // Allow digits and '.' only, using a RegExp.
+        }, "فقط ارقام 0 تا 9 قابل پذیرش هستند");
+
+        // Restricts input for the given textbox to the given inputFilter function.
+        function setInputFilter(textbox, inputFilter, errMsg) {
+            ["input", "keydown", "keyup", "mousedown", "mouseup", "select", "contextmenu", "drop", "focusout"].forEach(function (event) {
+                textbox.addEventListener(event, function (e) {
+                    if (inputFilter(this.value)) {
+                        // Accepted value.
+                        if (["keydown", "mousedown", "focusout"].indexOf(e.type) >= 0) {
+                            this.classList.remove("inputerror");
+                            this.setCustomValidity("");
+                        }
+
+                        this.oldValue = this.value;
+                        this.oldSelectionStart = this.selectionStart;
+                        this.oldSelectionEnd = this.selectionEnd;
+                    }
+                    else if (this.hasOwnProperty("oldValue")) {
+                        // Rejected value: restore the previous one.
+                        this.classList.add("inputerror");
+                        this.setCustomValidity(errMsg);
+                        this.reportValidity();
+                        this.value = this.oldValue;
+                        this.setSelectionRange(this.oldSelectionStart, this.oldSelectionEnd);
+                    }
+                    else {
+                        // Rejected value: nothing to restore.
+                        this.value = "";
+                    }
+                });
+            });
+        }
+
+
+    </script>
+</body>
+</html>

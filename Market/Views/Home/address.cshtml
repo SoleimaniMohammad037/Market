@@ -1,0 +1,856 @@
+﻿@using Market.Models;
+@{
+    if (Request.Cookies["login"] == null)
+    {
+        Response.Redirect("/Home/Login");
+    }
+    else
+    {
+        if (Request.Cookies["login"].Value == null)
+        {
+            Response.Redirect("/Home/Login");
+        }
+        
+    }
+}
+
+@{
+
+    Layout = "~/Views/Shared/AddressLayout.cshtml";
+}
+
+@section send{
+    <script>
+
+        var shop = localStorage.getItem("basket");
+        var items = shop.split(',').map(Number);
+        var unique = [...new Set(items)].toString();
+        var tp = 0;
+        var newitems = [];
+        $(document).ready(function () {
+            $.ajax({
+                type: 'POST',
+                url: "/Home/basket",
+                data: { unique: unique },
+                async: true,
+                success: function (res) {
+                    if (res.stat == true) {
+                        if (res.prod.length > 0) {
+                            for (var item in res.prod) {
+                                var quantity = items.filter(x => x == res.prod[item].UniqCode).length;
+                                $("#yourorder").append(
+                                    '<tr>' +
+
+                                    '<td>' +
+                                    '<div class="cart-product-name">' +
+                                    '<h5>' + res.prod[item].Name + '</h5>' +
+                                    '</div>' +
+                                    '</td>' +
+
+                                    '<td>' +
+                                    '<div class="cart-quantity-changer">' +
+
+                                    '<span id="rowquant_' + res.prod[item].UniqCode + '"></span > ' +
+
+                                    '</div>' +
+                                    '</td>' +
+                                    '<td style="text-align:center;">' +
+                                    '<span id="rowprice_' + res.prod[item].UniqCode + '" class= "cart-product-price" ></span > ' +
+                                    '</td>' +
+                                    '</tr>'
+                                )
+                                if (quantity >= res.prod[item].Quantity) {
+                                    document.getElementById("rowquant_" + res.prod[item].UniqCode).innerHTML = res.prod[item].Quantity;
+                                    document.getElementById("rowprice_" + res.prod[item].UniqCode).innerHTML = res.prod[item].Quantity * res.prod[item].Price;
+                                    tp += res.prod[item].Quantity * res.prod[item].Price;
+                                    for (var i = 0; i < res.prod[item].Quantity; i++) {
+                                        newitems.push(res.prod[item].UniqCode);
+                                    }
+                                }
+                                else {
+                                    document.getElementById("rowquant_" + res.prod[item].UniqCode).innerHTML = quantity;
+                                    document.getElementById("rowprice_" + res.prod[item].UniqCode).innerHTML = quantity * res.prod[item].Price;
+                                    tp += quantity * res.prod[item].Price;
+                                    for (var i = 0; i < quantity; i++) {
+                                        newitems.push(res.prod[item].UniqCode);
+                                    }
+                                }
+
+                            }
+                        }
+                        if (res.discprod.length > 0) {
+                            for (var item in res.discprod) {
+                                var quantity = items.filter(x => x == res.discprod[item].ProdUniCode).length;
+                                $("#yourorder").append(
+                                    '<tr>' +
+
+                                    '<td>' +
+                                    '<div class="cart-product-name">' +
+                                    '<h5>' + res.discprod[item].Name + '</h5>' +
+                                    '</div>' +
+                                    '</td>' +
+
+                                    '<td>' +
+                                    '<div class="cart-quantity-changer">' +
+
+                                    '<span id="rowquant_' + res.discprod[item].ProdUniCode + '"></span > ' +
+
+                                    '</div>' +
+                                    '</td>' +
+                                    '<td style="text-align:center;">' +
+                                    '<span id="rowprice_' + res.discprod[item].ProdUniCode + '" class= "cart-product-price" ></span > ' +
+                                    '</td>' +
+                                    '</tr>'
+                                )
+                                if (quantity >= res.discprod[item].DiscQuantity) {
+                                    document.getElementById("rowquant_" + res.discprod[item].ProdUniCode).innerHTML = res.discprod[item].DiscQuantity;
+                                    document.getElementById("rowprice_" + res.discprod[item].ProdUniCode).innerHTML = res.discprod[item].DiscQuantity * res.discprod[item].LowerPrice;
+                                    tp += res.discprod[item].DiscQuantity * res.discprod[item].LowerPrice;
+                                    for (var i = 0; i < res.discprod[item].DiscQuantity; i++) {
+                                        newitems.push(res.discprod[item].ProdUniCode);
+                                    }
+                                }
+                                else {
+                                    document.getElementById("rowquant_" + res.discprod[item].ProdUniCode).innerHTML = quantity;
+                                    document.getElementById("rowprice_" + res.discprod[item].ProdUniCode).innerHTML = quantity * res.discprod[item].LowerPrice;
+                                    tp += quantity * res.discprod[item].LowerPrice;
+                                    for (var i = 0; i < quantity; i++) {
+                                        newitems.push(res.discprod[item].ProdUniCode);
+                                    }
+                                }
+
+                            }
+                        }
+                        if (res.offprod.length > 0) {
+                            for (var item in res.offprod) {
+                                var quantity = items.filter(x => x == res.offprod[item].OffProdCode).length;
+                                $("#yourorder").append(
+                                    '<tr>' +
+
+                                    '<td>' +
+                                    '<div class="cart-product-name">' +
+                                    '<h5>' + res.offprod[item].OffName + '</h5>' +
+                                    '</div>' +
+                                    '</td>' +
+
+                                    '<td>' +
+                                    '<div class="cart-quantity-changer">' +
+
+                                    '<span id="rowquant_' + res.offprod[item].OffProdCode + '"></span > ' +
+
+                                    '</div>' +
+                                    '</td>' +
+                                    '<td style="text-align:center;">' +
+                                    '<span id="rowprice_' + res.offprod[item].OffProdCode + '" class= "cart-product-price" ></span > ' +
+                                    '</td>' +
+                                    '</tr>'
+                                )
+                                if (quantity >= res.offprod[item].OffQuantity) {
+                                    document.getElementById("rowquant_" + res.offprod[item].OffProdCode).innerHTML = res.offprod[item].OffQuantity;
+                                    document.getElementById("rowprice_" + res.offprod[item].OffProdCode).innerHTML = res.offprod[item].OffQuantity * res.offprod[item].OffLowerPrice;
+                                    tp += res.offprod[item].OffQuantity * res.offprod[item].OffLowerPrice;
+                                    for (var i = 0; i < res.offprod[item].OffQuantity; i++) {
+                                        newitems.push(res.offprod[item].OffProdCode);
+                                    }
+                                }
+                                else {
+                                    document.getElementById("rowquant_" + res.offprod[item].OffProdCode).innerHTML = quantity;
+                                    document.getElementById("rowprice_" + res.offprod[item].OffProdCode).innerHTML = quantity * res.offprod[item].OffLowerPrice;
+                                    tp += quantity * res.offprod[item].OffLowerPrice;
+                                    for (var i = 0; i < quantity; i++) {
+                                        newitems.push(res.offprod[item].OffProdCode);
+                                    }
+                                }
+
+                            }
+                        }
+                        localStorage.setItem("basket", newitems);
+                        document.getElementById("subprice").innerHTML = tp;
+                        if (tp < 700000) {
+                            document.getElementById("post").innerHTML = 40000;
+                            document.getElementById("moneypay").innerHTML = tp + 40000;
+                        }
+                        else {
+                            document.getElementById("post").innerHTML = "ارسال رایگان";
+                            document.getElementById("moneypay").innerHTML = tp;
+                        }
+                    }
+                    else if (res.stat == false) {
+                        Swal.fire({
+                            title: '<strong>عملیات ناموفق</strong>',
+                            icon: 'error',
+                            html:
+                                res.prod
+                        });
+                    }
+                },
+                error: function () {
+
+                },
+                complete: function () {
+
+                }
+            })
+        })
+        function checkbasket() {
+            var name = $("#name").val();
+            var family = $("#family").val();
+            var NCode = $("#NCode").val();
+            var postalcode = $("#postalcode").val();
+            var province = $("#province").val();
+            var city = $("#city").val();
+            var town = $("#town").val();
+            var street = $("#street").val();
+            var elaborate = $("#elaborate").val();
+            var valid1 = validation("name");
+            var valid2 = validation("family");
+            var valid3 = validation("NCode");
+            var valid4 = validation("postalcode");
+            var valid5 = validation("province");
+            var valid6 = validation("city");
+            var valid7 = validation("town");
+            var valid8 = validation("street");
+            var valid9 = validation("elaborate");
+            var basket = localStorage.getItem("basket");
+            if (valid1 && valid2 && valid3 && valid4 && valid5 && valid6 && valid7 && valid8 && valid9) {
+                
+                $.post("/Home/checkbasket", { name: name, family: family, NCode: NCode, postalcode: postalcode, province: province, city: city, town: town, street: street, elaborate: elaborate, basket: basket })
+
+                    .done(function (res) {
+                        if (res == false) {
+                            window.location.replace("http://emrooz.xyz/Home/Login");
+                        }
+                        if (res.status == true) {
+                           
+                            localStorage.setItem("newbasket", res.newitems);
+                            const swalWithBootstrapButtons = Swal.mixin({
+                                customClass: {
+                                    confirmButton: "btn btn-success",
+                                    cancelButton: "btn btn-danger"
+                                },
+                                buttonsStyling: false
+                            });
+                            swalWithBootstrapButtons.fire({
+                                title: "فهرست نهایی خرید",
+                                html: `
+                                                <div>
+                                                <h5 style="color:red;">
+                                                    با توجه به موجودی انبار ، ممکن است تعدادی از کالاهای سبد خرید شما
+                                                      ناموجود شده و یا تعداد آن کم شده باشد.فهرست نهایی به شرح زیر است 
+                                                </h5>
+                                                <div id="alertlist">
+                                                    <div class="list table-responsive">
+                                            <table style="direction:rtl">
+                                                <thead>
+                                                    <tr>
+
+                                                        <th style="text-align:right">نام محصول</th>
+
+                                                        <th style="width:15%;text-align:center;">تعداد</th>
+                                                        <th style="width:20%;text-align:left;">مجموع</th>
+
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="prodslist">
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                                </div>
+                                            </div>
+                                            `,
+                                icon: "warning",
+                                showCancelButton: true,
+                                confirmButtonText: "ادامه خرید",
+                                cancelButtonText: "انصراف",
+                                reverseButtons: true
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+
+                                    keepshopping(res.newitems.toString());
+                                }
+                                else if (result.dismiss === Swal.DismissReason.cancel) {
+
+                                    cancelshopping(res.newitems.toString());
+                                }
+                                else {
+                                    cancelshopping(res.newitems.toString());
+                                }
+                            });
+                            if (res.prod.length > 0) {
+                                for (var item in res.prod) {
+                                    var quantity = res.newitems.filter(x => x == res.prod[item].UniqCode).length;
+                                    $("#prodslist").append(
+                                        '<tr>' +
+
+                                        '<td>' +
+                                        '<div class="cart-product-name">' +
+                                        '<h5>' + res.prod[item].Name + '</h5>' +
+                                        '</div>' +
+                                        '</td>' +
+
+                                        '<td>' +
+                                        '<div class="cart-quantity-changer">' +
+
+                                        '<span id="rowquantlist_' + res.prod[item].UniqCode + '">' + quantity + '</span > ' +
+
+                                        '</div>' +
+                                        '</td>' +
+                                        '<td style="text-align:center;">' +
+                                        '<span id="rowpricelist_' + res.prod[item].UniqCode + '" class= "cart-product-price" >' + quantity * res.prod[item].Price + '</span >' +
+                                        '</td>' +
+                                        '</tr>'
+                                    )
+
+                                }
+                            }
+                            if (res.discprod.length > 0) {
+                                for (var item in res.discprod) {
+                                    var quantity = res.newitems.filter(x => x == res.discprod[item].ProdUniCode).length;
+                                    $("#prodslist").append(
+                                        '<tr>' +
+
+                                        '<td>' +
+                                        '<div class="cart-product-name">' +
+                                        '<h5>' + res.discprod[item].Name + '</h5>' +
+                                        '</div>' +
+                                        '</td>' +
+
+                                        '<td>' +
+                                        '<div class="cart-quantity-changer">' +
+
+                                        '<span id="rowquantlist_' + res.discprod[item].ProdUniCode + '">' + quantity + '</span > ' +
+
+                                        '</div>' +
+                                        '</td>' +
+                                        '<td style="text-align:center;">' +
+                                        '<span id="rowpricelist_' + res.discprod[item].ProdUniCode + '" class= "cart-product-price" >' + quantity * res.discprod[item].LowerPrice + '</span > ' +
+                                        '</td>' +
+                                        '</tr>'
+                                    )
+
+                                }
+                            }
+                            if (res.offprod.length > 0) {
+                                for (var item in res.offprod) {
+                                    var quantity = res.newitems.filter(x => x == res.offprod[item].OffProdCode).length;
+                                    $("#prodslist").append(
+                                        '<tr>' +
+
+                                        '<td>' +
+                                        '<div class="cart-product-name">' +
+                                        '<h5>' + res.offprod[item].OffName + '</h5>' +
+                                        '</div>' +
+                                        '</td>' +
+
+                                        '<td>' +
+                                        '<div class="cart-quantity-changer">' +
+
+                                        '<span id="rowquantlist_' + res.offprod[item].OffProdCode + '">' + quantity + '</span > ' +
+
+                                        '</div>' +
+                                        '</td>' +
+                                        '<td style="text-align:center;">' +
+                                        '<span id="rowpricelist_' + res.offprod[item].OffProdCode + '" class= "cart-product-price" >' + quantity * res.offprod[item].OffLowerPrice + '</span > ' +
+                                        '</td>' +
+                                        '</tr>'
+                                    )
+
+                                }
+                            }
+                            $("#prodslist").append(
+                                '<tr>' +
+
+                                '<td>' +
+                                '<div class="cart-product-name">' +
+                                '<h4>مجموع</h4>' +
+                                '</div>' +
+                                '</td>' +
+
+                                '<td>' +
+                                '<div class="cart-quantity-changer">' +
+
+                                '<span id="rowquantsum">' + res.newitems.length + '</span > ' +
+
+                                '</div>' +
+                                '</td>' +
+                                '<td style="text-align:center;">' +
+                                '<span id="rowpricesum" class= "cart-product-price" >' + res.price + '</span > ' +
+                                '</td>' +
+                                '</tr>'
+                            )
+
+                        }
+                        else {
+                            Swal.fire({
+                                title: '<strong>عملیات ناموفق</strong>',
+                                icon: 'error',
+                                html:
+                                    res.stat
+                            });
+                        }
+                    })
+
+
+                    .fail(function () {
+                        Swal.fire({
+                            title: '<strong>عملیات ناموفق</strong>',
+                            icon: 'error',
+                            html:
+                                'خطا در برقراری ارتباط با سرور'
+                        });
+
+                    })
+
+                    .always(function () {
+
+
+                    });
+            }
+            else {
+                Swal.fire({
+                    title: '<strong>عملیات ناموفق</strong>',
+                    icon: 'error',
+                    html:
+                        'لطفا خطاهای ورودی را تصحیح کنید'
+                });
+            }
+        }
+        function cancelshopping(val) {
+            $.post("/Home/cancelshopping", { basket: val })
+
+                .done(function (res) {
+                    if (res == true) {
+                        const swalWithBootstrapButtons = Swal.mixin({
+                            customClass: {
+                                confirmButton: "btn btn-success",
+                                cancelButton: "btn btn-danger"
+                            },
+                            buttonsStyling: false
+                        });
+                        swalWithBootstrapButtons.fire({
+                            title: "لغو خرید",
+                            text: "شما از ادامه خرید انصراف دادید",
+                            icon: "error"
+                        });
+                    }
+                })
+
+                .fail(function () {
+
+                })
+
+                .always(function () {
+
+                })
+        }
+        function keepshopping(val) {
+            var token = $('input[name="__RequestVerificationToken"]').val();
+            $.post("/Home/keepshopping", { basket: val, __RequestVerificationToken: token })
+
+                .done(function (res) {
+                    if (res.status == true) {
+                        const swalWithBootstrapButtons = Swal.mixin({
+                            customClass: {
+                                confirmButton: "btn btn-success",
+                                cancelButton: "btn btn-danger"
+                            },
+                            buttonsStyling: false
+                        });
+                        swalWithBootstrapButtons.fire({
+                            title: "ورود موفق",
+                            text: "شما به زودی وارد صفحه پرداخت خواهید شد",
+                            icon: "success"
+                        });
+                        payment(res.FacNum, res.price);
+                    }
+                    else {
+                        swalWithBootstrapButtons.fire({
+                            title: "ورود ناموفق",
+                            text: "لطفا دوباره تلاش کنید",
+                            icon: "error"
+                        });
+                        cancelshopping(res.newitems.toString());
+                    }
+                })
+
+                .fail(function () {
+                    const swalWithBootstrapButtons = Swal.mixin({
+                        customClass: {
+                            confirmButton: "btn btn-success",
+                            cancelButton: "btn btn-danger"
+                        },
+                        buttonsStyling: false
+                    });
+                    swalWithBootstrapButtons.fire({
+                        title: "خطا در برقراری ارتباط با سرور",
+                        text: "لطفا دوباره تلاش کنید",
+                        icon: "error"
+                    });
+                    var correct = localStorage.getItem("newbasket");
+                    cancelshopping(correct);
+                })
+
+                .always(function () {
+
+                })
+        }
+
+        function NCodewarning(val) {
+
+            if (val.length < 10) {
+
+                document.getElementById("NCode").style.color = "red";
+                $("#NCode-v").html("كد ملی باید 10 رقم باشد");
+                $("#NCode-v").css("display", "block");
+                
+            }
+            else {
+                document.getElementById("NCode").style.color = "green";
+                $("#NCode-v").css("display", "none");
+               
+            }
+
+        }
+        function warning(val) {
+
+            if (val.length < 10) {
+
+                document.getElementById("postalcode").style.color = "red";
+                $("#postalcode-v").html("كد پستی باید 10 رقم باشد");
+                $("#postalcode-v").css("display", "block");
+               
+            }
+            else {
+                document.getElementById("postalcode").style.color = "green";
+                $("#postalcode-v").css("display", "none");
+               
+            }
+
+        }
+        function namewarning(val) {
+            if (val.length > 20 || val.length <= 2) {
+                document.getElementById("name").style.color = "red";
+                $("#name-v").html("نام انتخابی باید بین 3 تا 20 حرف باشد");
+                $("#name-v").css("display", "block");
+                
+            }
+            else {
+                document.getElementById("name").style.color = "green";
+                $("#name-v").css("display", "none");
+               
+            }
+        }
+        function familywarning(val) {
+            if (val.length > 20 || val.length <= 2) {
+                document.getElementById("family").style.color = "red";
+                $("#family-v").html("نام خانوادگی انتخابی باید بین 3 تا 20 حرف باشد");
+                $("#family-v").css("display", "block");
+                
+            }
+            else {
+                document.getElementById("family").style.color = "green";
+                $("#family-v").css("display", "none");
+                
+            }
+        }
+        function provincewarning(val) {
+            if (val.length < 2) {
+                document.getElementById("province").style.color = "red";
+                $("#province-v").html("نام معتبری را برای استان انتخاب کنید");
+                $("#province-v").css("display", "block");
+                
+            }
+            else {
+                document.getElementById("province").style.color = "green";
+                $("#province-v").css("display", "none");
+               
+            }
+        }
+        function citywarning(val) {
+            if (val.length < 2) {
+                document.getElementById("city").style.color = "red";
+                $("#city-v").html("نام معتبری را برای شهرستان انتخاب کنید");
+                $("#city-v").css("display", "block");
+                
+            }
+            else {
+                document.getElementById("city").style.color = "green";
+                $("#city-v").css("display", "none");
+               
+            }
+        }
+        function townwarning(val) {
+            if (val.length < 2) {
+                document.getElementById("town").style.color = "red";
+                $("#town-v").html("نام معتبری را برای بخش انتخاب کنید");
+                $("#town-v").css("display", "block");
+                
+            }
+            else {
+                document.getElementById("town").style.color = "green";
+                $("#town-v").css("display", "none");
+                
+            }
+        }
+        function streetwarning(val) {
+            if (val.length < 2) {
+                document.getElementById("street").style.color = "red";
+                $("#street-v").html("نام معتبری را برای خیابان انتخاب کنید");
+                $("#street-v").css("display", "block");
+               
+            }
+            else {
+                document.getElementById("street").style.color = "green";
+                $("#street-v").css("display", "none");
+               
+            }
+        }
+        function elaboratewarning(val) {
+            if (val.length < 2) {
+                document.getElementById("elaborate").style.color = "red";
+                $("#elaborate-v").html("نام معتبری را برای پلاک انتخاب کنید");
+                $("#elaborate-v").css("display", "block");
+               
+            }
+            else {
+                document.getElementById("elaborate").style.color = "green";
+                $("#elaborate-v").css("display", "none");
+                
+            }
+        }
+        function validation(itemm) {
+            var namee = $("#name").val();
+            var valid = true;
+            var family = $("#family").val();
+            var postalcode = $("#postalcode").val();
+            var NCode = $("#NCode").val();
+            var province = $("#province").val();
+            var city = $("#city").val();
+            var town = $("#town").val();
+            var street = $("#street").val();
+            var elaborate = $("#elaborate").val();
+            switch (itemm) {
+
+                case "name":
+
+                    if (namee.length > 20 || namee.length <= 2) {
+                        valid = false;
+                        $("#name-v").html("نام انتخابی باید بین 3 تا 20 حرف باشد");
+
+                    }
+                    break;
+
+                case "family":
+                    if (family.length > 20 || family.length <= 2) {
+                        valid = false;
+                        $("#family-v").html("نام خانوادگی انتخابی باید بین 3 تا 20 حرف باشد");
+                    }
+                    break;
+
+                case "NCode":
+                    if (NCode.length != 10) {
+                        valid = false;
+                        $("#NCode-v").html("كد ملی باید 10 رقم باشد");
+
+                    }
+
+                    break;
+
+                case "postalcode":
+                    if (postalcode.length != 10) {
+                        valid = false;
+                        $("#postalcode-v").html("كد پستی باید 10 رقم باشد");
+
+                    }
+                    break;
+                case "province":
+                    if (province.length < 2) {
+                        valid = false;
+                        $("#province-v").html("نام معتبری را برای استان انتخاب کنید");
+                    }
+                    break;
+                case "city":
+                    if (city.length < 2) {
+                        valid = false;
+                        $("#city-v").html("نام معتبری را برای شهرستان انتخاب کنید");
+                    }
+                    break;
+                case "town":
+                    if (city.length < 2) {
+                        valid = false;
+                        $("#town-v").html("نام معتبری را برای بخش انتخاب کنید");
+                    }
+                    break;
+                case "street":
+                    if (street.length < 2) {
+                        valid = false;
+                        $("#street-v").html("نام معتبری را برای خیابان انتخاب کنید");
+                    }
+                    break;
+                case "elaborate":
+                    if (elaborate.length < 1) {
+                        valid = false;
+                        $("#elaborate-v").html("نام معتبری را برای پلاک انتخاب کنید");
+                    }
+                    break;
+            }
+
+            if (!valid) {
+                $("#" + itemm).removeClass("inputcorrect");
+                $("#" + itemm).addClass("inputerror");
+            }
+            else {
+                $("#" + itemm).removeClass("inputerror");
+                $("#" + itemm).addClass("inputcorrect");
+            }
+
+
+            return valid;
+
+        }
+        $('input[type="text"]').each(function () {
+            var input = $(this);
+
+            $(input).blur(function () {
+                if (input.val() == '' || input.val() == input.attr('placeholder')) {
+                    input.siblings('span').addClass('placeholder');
+                    input.siblings('div').css('display', 'block');
+                }
+                else {
+                    input.siblings('span').removeClass('placeholder');
+                    /* input.siblings('div').css('display', 'none');*/
+                }
+            });
+        });
+        function payment(FacNum, price) {
+            var token = $('input[name="__RequestVerificationToken"]').val();
+            var Factor = FacNum.toString();
+            var money = price.toString();
+            $.post("/Payer/submit", { FacNum: Factor, price: money, __RequestVerificationToken: token })
+
+                .done(function (res) {
+                    if (res.success == true) {
+                        window.location.href = res.message;
+                    }
+                })
+
+                .fail(function () {
+
+                })
+
+                .always(function () {
+
+                });
+        }
+        function setNCodeFilter(val) {
+            setInputFilter(document.getElementById(val), function (value) {
+                return /^\d*\.?\d*$/.test(value); // Allow digits and '.' only, using a RegExp.
+            }, "فقط ارقام 0 تا 9 قابل پذیرش هستند");
+        }
+
+        // Restricts input for the given textbox to the given inputFilter function.
+        function setInputFilter(textbox, inputFilter, errMsg) {
+            ["input", "keydown", "keyup", "mousedown", "mouseup", "select", "contextmenu", "drop", "focusout"].forEach(function (event) {
+                textbox.addEventListener(event, function (e) {
+                    if (inputFilter(this.value)) {
+                        // Accepted value.
+                        if (["keydown", "mousedown", "focusout"].indexOf(e.type) >= 0) {
+                            this.classList.remove("inputerror");
+                            this.setCustomValidity("");
+                        }
+
+                        this.oldValue = this.value;
+                        this.oldSelectionStart = this.selectionStart;
+                        this.oldSelectionEnd = this.selectionEnd;
+                    }
+                    else if (this.hasOwnProperty("oldValue")) {
+                        // Rejected value: restore the previous one.
+                        this.classList.add("inputerror");
+                        this.setCustomValidity(errMsg);
+                        this.reportValidity();
+                        this.value = this.oldValue;
+                        this.setSelectionRange(this.oldSelectionStart, this.oldSelectionEnd);
+                    }
+                    else {
+                        // Rejected value: nothing to restore.
+                        this.value = "";
+                    }
+                });
+            });
+        }
+        function setCodeFilter(val) {
+            setInputFilter(document.getElementById(val), function (value) {
+                return /^\d*\.?\d*$/.test(value); // Allow digits and '.' only, using a RegExp.
+            }, "فقط ارقام 0 تا 9 قابل پذیرش هستند");
+        }
+
+        var map = new ol.Map({
+            maptype: 'neshan',
+            target: 'map',
+            key: 'web.3765cffb3a4648d5887003d93903b782',
+            poi: true,
+            traffic: true,
+            view: new ol.View({
+                center: ol.proj.fromLonLat([51.389, 35.6892]),
+                zoom: 14
+            })
+        });
+        map.on('click', function (e) {
+            var coordinate = ol.proj.toLonLat(e.coordinate).map(function (val) {
+                return val.toFixed(6);
+            });
+            var lon = document.getElementById('lon').value = coordinate[0];
+            var lat = document.getElementById('lat').value = coordinate[1];
+            $.post("/Home/mapneshan", { lat: lat, lon: lon })
+
+                .done(function (res) {
+                    if (res.stat == true) {
+                        
+                        var res = JSON.parse(res.exec);
+                        
+                        document.getElementById("province").value = res.state;
+                        $("#province").siblings('span').removeClass('placeholder');
+                        if (res.city != null) {
+                            document.getElementById("city").value = res.city;
+                        }
+                        else {
+                            document.getElementById("city").value = res.county;
+                        }
+                        $("#city").siblings('span').removeClass('placeholder');
+                        document.getElementById("town").value = res.district;
+                        $("#town").siblings('span').removeClass('placeholder');
+                        if (!res.formatted_address.includes("شهرستان")) {
+                            document.getElementById("street").value = res.formatted_address.substring(res.formatted_address.indexOf('،') + 1);
+                        }
+                        $("#street").siblings('span').removeClass('placeholder');
+                    }
+
+                })
+
+                .fail(function () {
+
+                })
+
+                .always(function () {
+
+                });
+            /*simpleReverseGeocoding(lon, lat);*/
+        });
+
+                    //var map = new ol.Map({
+                    //    layers: [
+                    //        new ol.layer.Tile({
+                    //            source: new ol.source.OSM()
+                    //        })
+                    //    ],
+                    //    target: 'map',
+                    //    view: new ol.View({
+                    //        center: ol.proj.fromLonLat([50.878279, 34.642366]),
+                    //        zoom: 4
+                    //    })
+                    //});
+
+    </script>
+
+}
+

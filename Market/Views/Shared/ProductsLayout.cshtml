@@ -1,0 +1,860 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>@*HakDuck - Shop Full Width*@</title>
+    <meta name="description" content="">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="apple-touch-icon" href="icon.png">
+    <!-- Place favicon.ico in the root directory -->
+    <!-- bootstrap v4.0.0 -->
+    @{
+        if (System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft)
+        {
+            <link href="~/assets/css/bootstrap4rtl.css" rel="stylesheet" />
+            <link href="~/assets/css/fastyle.css" rel="stylesheet" />
+        }
+        else
+        {
+            <link href="~/assets/css/bootstrap.min.css" rel="stylesheet" />
+            <link href="~/assets/css/style.css" rel="stylesheet" />
+        }
+    }
+    <!-- fontawesome-icons css -->
+    <link rel="stylesheet" href="~/assets/css/font-awesome.min.css">
+    <!-- themify-icons css -->
+    <link rel="stylesheet" href="~/assets/css/themify-icons.css">
+    <!-- elegant css -->
+    <link rel="stylesheet" href="~/assets/css/elegant.css">
+    <!-- elegant css -->
+    <link rel="stylesheet" href="~/assets/css/jquery.mmenu.css">
+    <!-- jquery-ui.min css -->
+    <link rel="stylesheet" href="~/assets/css/jquery-ui.min.css">
+    <!-- venobox css -->
+    <link rel="stylesheet" href="~/assets/css/venobox.css">
+    <!-- slick css -->
+    <link rel="stylesheet" href="~/assets/css/slick.css">
+    <!-- slick-theme css -->
+    <link rel="stylesheet" href="~/assets/css/slick-theme.css">
+    <!-- cssanimation css -->
+    <link rel="stylesheet" href="~/assets/css/cssanimation.min.css" />
+    <!-- animate css -->
+    <link rel="stylesheet" href="~/assets/css/animate.css" />
+    <!-- helper css -->
+    <link rel="stylesheet" href="~/assets/css/helper.css">
+    <link href="~/assets/css/flipclock.css" rel="stylesheet" />
+    <!-- style css -->
+    <!-- responsive css -->
+    <link rel="stylesheet" href="~/assets/css/responsive.css">
+    <link href="~/assets/css/blue.css" rel="stylesheet" />
+
+</head>
+
+<body>
+    <!--[if lte IE 9]>
+    <p class="browserupgrade">You are using an <strong>outdated</strong> browser. Please <a href="https://browsehappy.com/">upgrade your browser</a> to improve your experience and security.</p>
+    <![endif]-->
+    <!--header-area start-->
+    <header class="header-area pb-22">
+        <div class="desktop-header">
+            <!--header-top-->
+            <div class="header-top">
+                <div class="container-fluid">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="topbar-left">
+                                <ul class="list-none">
+                                    <li>@Market.resources.res1.i_saveup <span id="productsdiscount"></span><span>@Market.resources.res1.i_Off</span></li>
+                                    <li>@Market.resources.res1.i_CallUs <span>@Market.resources.res1.i_PhoneNumber</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="topbar-right">
+                                <div class="social-icons pull-right">
+                                    <a class="contactus" href="#social"><i class="fa fa-telegram"></i></a>
+                                    <a class="contactus" href="#social"><i class="fa fa-whatsapp"></i></a>
+                                    <a class="contactus" href="#social"><i class="fa fa-instagram"></i></a>
+                                </div>
+                                <div class="currency-bar lang-bar pull-right">
+                                    <ul>
+                                        <li>
+                                            @Html.ActionLink("فارسی", "chglang", "Home", new { lang = "Fa" }, null) <img style="width:16px;height:11px" src="~/assets/img/Iran_flag_300.png" alt="" />
+                                            @Html.ActionLink("English", "chglang", "Home", new { lang = "En" }, null) <img style="width:16px;height:11px" src="~/assets/img/US flag.png" alt="" />
+
+                                        </li>
+                                        <li><span class="br">|</span></li>
+                                    </ul>
+                                </div>
+                                <div class="currency-bar pull-right">
+                                    <ul>
+                                        <li>
+                                            <a href="#">قیمتها همگی به تومان هستند</a>
+
+                                        </li>
+                                        <li><span>|</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--header-bottom-->
+            <div class="sticker header-bottom">
+                <div class="container-fluid">
+                    <div id="maintitles" class="row align-items-center">
+                        <div class="col-lg-2">
+                            <div class="logo">
+                                <a href="index.html"><img src="~/assets/img/logo-blue.png" alt="logo" /></a>
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <div class="mainmenu">
+                                <nav>
+                                    <ul>
+                                        <li>
+                                            <a href="http://localhost:55132/Home/Index">@Market.resources.res1.i_Home</a>
+                                        </li>
+                                        <li>
+                                            <a href="http://localhost:55132/Home/ComingSoon" target="_blank">@Market.resources.res1.i_ComingSoon</a>
+                                        </li>
+                                        <li>
+                                            <a id="TodaysDeal" href="/Home/Index#topofrecent">@Market.resources.res1.i_Today_s_Deal</a>
+                                        </li>
+                                        <li>
+                                            <a id="Best-Sellers" href="/Home/Index#beforebestsellers">@Market.resources.res1.i_Best_Sellers</a>
+                                        </li>
+                                        <li><a class="contactus" href="#social">@Market.resources.res1.i_Contact_Us</a></li>
+                                        <li><a href="/Home/Index#branditems">@Market.resources.res1.i_About_Us</a></li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+                        <div class="col-lg-3">
+                            <div id="signin" class="register-login pull-right">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--products-search-->
+            <div class="products-search">
+                <div class="container-fluid">
+                    <div class="row ">
+                        <div class="col-lg-3">
+
+                        </div>
+                        <div class="col-lg-6">
+                            <form autocomplete="off">
+                                <div class="autocomplete search-box">
+                                    <select name="catsearch" id="searchprod">
+                                        <option>انتخاب دسته</option>
+                                        <option>محصولات تخفیف دار</option>
+                                        <option>رویدادها و طرح ها</option>
+                                        <option>تمامی محصولات</option>
+                                    </select>
+                                    <input id="myInputprod" name="Product" type="text" placeholder="@Market.resources.res1.i_SearchBox" />
+                                    <button id="btnsearchprod">Search</button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-lg-3">
+                            <div class="mini-cart pull-right">
+                                <ul>
+                                    <li><a href="#" title="Track Your Order"><i class="ti-truck"></i></a></li>
+
+                                    <li onmouseout="hide()" onmouseover="drop()">
+                                        <a href="javascript:void(0);" class="minicart-icon"><i class="fas fa-shopping-cart"></i><span id="Productsprodcart"></span></a>
+                                        <div id="Productscartproducts">
+
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--mobile-header-->
+        <div class="sticker mobile-header">
+            <div class="container-fluid">
+                <div class="row align-items-center">
+
+                    <div class="currency-bar lang-bar pull-left">
+                        <ul>
+                            <li>
+                                @Html.ActionLink("فارسی", "chglang", "Home", new { lang = "Fa" }, null) <img style="width:16px;height:11px" src="~/assets/img/Iran_flag_300.png" alt="" />
+                                @Html.ActionLink("English", "chglang", "Home", new { lang = "En" }, null) <img style="width:16px;height:11px" src="~/assets/img/US flag.png" alt="" />
+
+                            </li>
+
+                        </ul>
+                    </div>
+                    <div class="col-sm-6 col-8">
+                        <div id="mobilesignin" class="register-login pull-right">
+
+                        </div>
+                    </div>
+                </div>
+                <!--logo and cart-->
+                <div class="row align-items-center">
+                    <div class="col-sm-4 col-6">
+                        <div class="logo">
+                            <a href="index.html"><img src="~/assets/img/logo-blue.png" alt="logo" /></a>
+                        </div>
+                    </div>
+                    <div class="col-sm-8 col-6">
+                        <div class="mini-cart text-right">
+                            <ul>
+
+                                <li onmouseout="hide()" onmouseover="drop()">
+                                    <a href="javascript:void(0);"><i class="fas fa-shopping-cart"></i><span id="listProductsprodcart"></span></a>
+                                    <div id="listProductscartproducts">
+
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <!--search-box-->
+                <div class="row align-items-center">
+                    <div class="col-sm-12">
+                        <form autocomplete="off">
+                            <div class="autocomplete search-box">
+                                <select name="catsearch" id="searchprodmob">
+                                    <option>انتخاب دسته</option>
+                                    <option>محصولات تخفیف دار</option>
+                                    <option>رویدادها و طرح ها</option>
+                                    <option>تمامی محصولات</option>
+                                </select>
+                                <input id="myInputprodmob" name="Product" type="text" placeholder="@Market.resources.res1.i_SearchBox" />
+                                <button id="btnsearchprodmob">Search</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <!--site-menu-->
+                <div class="row mt-sm-10">
+                    <div class="col-lg-12">
+                        <a href="#my-menu" class="mmenu-icon pull-left"><i class="fa fa-bars"></i></a>
+
+                        <div class="mainmenu">
+                            <nav id="my-menu">
+                                <ul>
+                                    <li>
+                                        <a href="http://localhost:55132/Home/Index">@Market.resources.res1.i_Home</a>
+                                    </li>
+                                    <li>
+                                        <a href="http://localhost:55132/Home/ComingSoon" target="_blank">@Market.resources.res1.i_ComingSoon</a>
+                                    </li>
+                                    <li>
+                                        <a id="TodaysDeal" href="/Home/Index#topofrecent">@Market.resources.res1.i_Today_s_Deal</a>
+                                    </li>
+                                    <li>
+                                        <a id="Best-Sellers" href="/Home/Index#beforebestsellers">@Market.resources.res1.i_Best_Sellers</a>
+                                    </li>
+                                    <li><a class="contactus" href="#social">@Market.resources.res1.i_Contact_Us</a></li>
+                                    <li><a href="/Home/Index#branditems">@Market.resources.res1.i_About_Us</a></li>
+                                </ul>
+                            </nav>
+                        </div>
+
+                        <!--category-->
+                        <div class="collapse-menu mt-0 pull-right">
+                            <ul>
+                                <li><a class="vm-menu"><i class="fa fa-navicon"></i><span>@Market.resources.res1.i_Menu</span></a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--breadcrumb-area start-->
+        <!--breadcrumb-area end-->
+    </header>
+    <!--header-area end-->
+    <!--products-area start-->
+
+    <div class="shop-area">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="catlist col-xl-2 col-lg-3">
+                    <div class="sidebar">
+                        <div id="prodlist">
+
+                        </div>
+                        <div class="price_filter mt-40">
+                            <div class="section-title">
+                                <h3>@Market.resources.res1.i_PriceFilter</h3>
+                            </div>
+                            <div class="price_slider_amount">
+                                <div class="row align-items-center">
+                                    <div class="col-lg-6">
+                                        <input type="text" id="amount" name="price" placeholder="Add Your Price" />
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div id="slider-range"></div>
+                        </div>
+                        <div class="list-filter mt-43">
+                            <div class="section-title">
+                                <h3>@Market.resources.res1.i_BrandsFilter</h3>
+                            </div>
+                            <ul id="brands" class="list-none mt-25">
+                            </ul>
+                        </div>
+                        <div class="list-filter mt-43">
+                            <div class="section-title">
+                                <h3>@Market.resources.res1.i_ColorsFilter</h3>
+                            </div>
+                            <ul id="colors" class="list-none mt-25">
+                            </ul>
+                        </div>
+                        <div class="price_slider_amount">
+                            <div class="row align-items-center">
+                                <div class="col-lg-6">
+                                    <button onclick="filter()">@Market.resources.res1.i_Filter</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!--latest-products-->
+                        <div class="products-list mt-30">
+                            <div class="section-title mb-30">
+                                <h3>@Market.resources.res1.i_MostBenefit</h3>
+                            </div>
+                            <div id="highestdisc" class="one-carousel dots-none">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-10 col-lg-9">
+                    <div class="row align-items-center">
+                        <div class="col-lg-2 col-md-6">
+                            <div class="section-title">
+                                <h3>Shop Grid 05 Col</h3>
+                            </div>
+                        </div>
+                        @*<div class="col-lg-5 col-md-6">
+                                <div class="products-sort">
+                                    <form>
+                                        <select>
+                                            <option>Default Sorting</option>
+                                            <option>Sort by A - Z</option>
+                                            <option>Sort Price Low - High</option>
+                                        </select>
+                                    </form>
+                                </div>
+                                <div class="products-sort">
+                                    <form>
+                                        <label>Show :</label>
+                                        <select>
+                                            <option>12</option>
+                                            <option>8</option>
+                                            <option>4</option>
+                                        </select>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="col-lg-5 col-md-12">
+                                <div class="site-pagination pull-right">
+                                    <ul>
+                                        <li><a href="#" class="active">1</a></li>
+                                        <li>of</li>
+                                        <li><a href="#">3</a></li>
+                                        <li><a href="#"><i class="fa fa-long-arrow-right"></i></a></li>
+                                    </ul>
+                                </div>
+                                <div class="product-view-system pull-right" role="tablist">
+                                    <ul class="nav nav-tabs">
+                                        <li><a class="active" data-toggle="tab" href="#grid-products"><img src="assets/images/icons/icon-grid.png" alt="" /></a></li>
+                                        <li><a data-toggle="tab" href="#list-products"><img src="assets/images/icons/icon-list.png" alt="" /></a></li>
+                                    </ul>
+                                </div>
+                            </div>*@
+                    </div>
+                    <div class="tab-content">
+                        @RenderBody()
+                        <div id="addprods" class="allproducts row" style="display:none">
+
+                        </div>
+                        <div id="selector">
+
+                        </div>
+                    </div>
+                    <div class="row align-items-center mt-30">
+
+                    </div>
+                    <!--recently-viewed-products-start-->
+                    <!--recently-viewed-products-end-->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--products-area end-->
+    <!--brands-area start-->
+    <div class="container-fluid mt-60">
+        <div class="brands-area">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="brand-items">
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="assets/images/brands/1.jpg" alt="" />
+                            </a>
+                        </div>
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="assets/images/brands/2.jpg" alt="" />
+                            </a>
+                        </div>
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="assets/images/brands/3.jpg" alt="" />
+                            </a>
+                        </div>
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="assets/images/brands/4.jpg" alt="" />
+                            </a>
+                        </div>
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="assets/images/brands/5.jpg" alt="" />
+                            </a>
+                        </div>
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="assets/images/brands/6.jpg" alt="" />
+                            </a>
+                        </div>
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="assets/images/brands/7.jpg" alt="" />
+                            </a>
+                        </div>
+                        <div class="brand-item">
+                            <a href="#">
+                                <img class="brand-static" src="assets/images/brands/8.jpg" alt="" />
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--brands-area end-->
+    <!--footer-area start-->
+    <section>
+        <footer>
+            <div id="social" dir="rtl" class="footer-area">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <div class="company-info">
+                                <img src="~/assets/img/logo-blue.png" alt="logo" />
+                                <p>قم خیابان ارم پاساژ قدس <br />طبقه دوم پلاک 102</p>
+                                <p>تلفن : 37213113-025</p>
+                                <p>Email: emrooz201@gmail.com</p>
+                            </div>
+                            <div class="social-icons style-2 style-4">
+                                <div class="row">
+                                    <strong class="pull-right">ما را دنبال کنید :</strong>
+                                </div>
+                                <div class="row" dir="ltr">
+                                    <div class="col-lg-2">
+                                        <a><i class="fa fa-telegram"></i></a>
+                                    </div>
+                                    <div class="col-lg-10">
+                                        <p>t.me/emrooz</p>
+                                    </div>
+                                </div>
+                                <div class="row" dir="ltr">
+                                    <div class="col-lg-2">
+                                        <a><i class="fa fa-instagram"></i></a>
+                                    </div>
+                                    <div class="col-lg-10">
+                                        <p>instagram.com/emrooz.onlinemarket</p>
+                                    </div>
+                                </div>
+                                <div class="row" dir="ltr">
+                                    <div class="col-lg-2">
+                                        <a><i class="fa fa-whatsapp"></i></a>
+                                    </div>
+                                    <div class="col-lg-10">
+                                        <p>emrooz</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+            <!--subscribe-area-start-->
+            <!--subscribe-area-end-->
+            <!--copyright-area start-->
+            <div class="copyright-area pd-20">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6 col-md-6">
+                            <div class="copyright style-2">
+                                <p>Copyright 2019 &copy; <a href="#">HakDuck</a>. All rights reserved.</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 col-md-6">
+                            <div class="payment-gateways pull-right">
+                                <img src="~/assets/img/p1.png" alt="" />
+                                <img src="~/assets/img/p2.png" alt="" />
+                                <img src="~/assets/img/p3.png" alt="" />
+                                <img src="~/assets/img/p4.png" alt="" />
+                                <img src="~/assets/img/p5.png" alt="" />
+                                <img src="~/assets/img/p6.png" alt="" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--copyright-area end-->
+        </footer>
+    </section>
+    <!--footer-area end-->
+    <!-- modernizr js -->
+
+    <script src="~/assets/js/modernizer-3.6.0.min.js"></script>
+    <!-- jquery-3.3.1 version -->
+
+    <script src="~/assets/js/jquery-3.6.4.min.js"></script>
+    <!-- bootstra.min js -->
+
+    @{
+        if (System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft)
+        {
+            <script src="~/assets/js/bootstrap4rtl.js"></script>
+
+            if (Request.Cookies["login"] == null)
+            {
+                <script>
+                    $("#signin").append(
+                        '<a style="cursor:pointer" onclick="loginphone()">ورود</a>'
+                    );
+                    $("#mobilesignin").append(
+                        '<a style="cursor:pointer" onclick="loginphone()">ورود</a>'
+                    );
+                </script>
+            }
+            else
+            {
+                if (Request.Cookies["login"].Value == null)
+                {
+                    <script>
+                        $("#signin").append(
+                            '<a style="cursor:pointer" onclick="loginphone()">ورود</a>'
+                        );
+                        $("#mobilesignin").append(
+                            '<a style="cursor:pointer" onclick="loginphone()">ورود</a>'
+                        );
+                    </script>
+                }
+                else
+                {
+
+
+                    <script>
+
+                        $.post("/Home/getname")
+
+                            .done(function (res) {
+                                if (res.stat == true) {
+                                    if (res.user.Name == null || res.user.Family == null) {
+                                        $("#signin").append(
+                                            '<a>' + res.user.Phone + '،خوش آمدید</a>' +
+                                            '<span>/</span>' +
+                                            '<a href="http://localhost:55132/Home/Logout">خروج</a>'
+                                        );
+                                        $("#mobilesignin").append(
+                                            '<a href="http://localhost:55132/Home/Logout">خروج</a>' +
+                                            '<span>/</span>' +
+                                            '<a>' + res.user.Phone + '،خوش آمدید</a>'
+                                        );
+                                    }
+                                    else {
+                                        $("#signin").append(
+                                            '<a>' + res.user.Name + ' ' + res.user.Family + '،خوش آمدید</a>' +
+                                            '<span>/</span>' +
+                                            '<a href="http://localhost:55132/Home/Logout">خروج</a>'
+                                        );
+                                        $("#mobilesignin").append(
+                                            '<a>' + res.user.Name + ' ' + res.user.Family + '،خوش آمدید</a>' +
+                                            '<span>/</span>' +
+                                            '<a href="http://localhost:55132/Home/Logout">خروج</a>'
+                                        )
+                                    }
+                                }
+                            })
+
+                            .fail(function () {
+
+                            })
+
+                            .always(function () {
+
+                            });
+
+                    </script>
+
+                }
+            }
+        }
+        else
+        {
+            <script src="~/assets/js/bootstrap.min.js"></script>
+            if (Request.Cookies["login"] == null)
+            {
+                <script>
+                    $("#signin").append(
+                        '<a style="cursor:pointer" onclick="loginphone()">Register</a>'
+                    );
+                    $("#mobilesignin").append(
+                        '<a style="cursor:pointer" onclick="loginphone()">Register</a>'
+                    )
+                </script>
+            }
+            else
+            {
+                if (Request.Cookies["login"].Value == null)
+                {
+                    <script>
+                        $("#signin").append(
+                            '<a style="cursor:pointer" onclick="loginphone()">Register</a>'
+                        );
+                        $("#mobilesignin").append(
+                            '<a style="cursor:pointer" onclick="loginphone()">Register</a>'
+                        );
+                    </script>
+                }
+                else
+                {
+
+
+                    <script>
+
+                        $.post("/Home/getname")
+
+                            .done(function (res) {
+                                if (res.stat == true) {
+                                    if (res.user.Name == null || res.user.Family == null) {
+                                        $("#signin").append(
+                                            '<a>' + res.user.Phone + ',Welcome</a>' +
+                                            '<span>/</span>' +
+                                            '<a href="http://localhost:55132/Home/Logout">Sign Out</a>'
+                                        );
+                                        $("#mobilesignin").append(
+                                            '<a>' + res.user.Phone + ',Welcome</a>' +
+                                            '<span>/</span>' +
+                                            '<a href="http://localhost:55132/Home/Logout">Sign Out</a>'
+                                        )
+                                    }
+                                    else {
+                                        $("#signin").append(
+                                            '<a>' + res.user.Name + ' ' + res.user.Family + ',Welcome</a>' +
+                                            '<span>/</span>' +
+                                            '<a href="http://localhost:55132/Home/Logout">Sign Out</a>'
+                                        );
+                                        $("#mobilesignin").append(
+                                            '<a>' + res.user.Name + ' ' + res.user.Family + ',Welcome</a>' +
+                                            '<span>/</span>' +
+                                            '<a href="http://localhost:55132/Home/Logout">Sign Out</a>'
+                                        )
+                                    }
+                                }
+                            })
+
+                            .fail(function () {
+
+                            })
+
+                            .always(function () {
+
+                            });
+
+                    </script>
+
+                }
+            }
+        }
+
+    }
+
+    <!-- mmenu js -->
+    <script src="~/assets/js/popper.min.js"></script>
+    <script src="~/assets/js/jquery.mmenu.js"></script>
+    <!-- easing js -->
+
+    <script src="~/assets/js/jquery.easing.min.js"></script>
+    <!---slick-js-->
+
+    <script src="~/assets/js/slick.min.js"></script>
+    <!---letteranimation-js-->
+
+    <script src="~/assets/js/letteranimation.min.js"></script>
+    <!-- jquery-ui js -->
+
+    <script src="~/assets/js/jquery-ui.min.js"></script>
+    <!-- jquery.countdown js -->
+
+    <script src="~/assets/js/jquery.countdown.min.js"></script>
+    <!-- venobox js -->
+
+    <script src="~/assets/js/venobox.min.js"></script>
+    <!-- plugins js -->
+
+
+    <script src="~/assets/js/plugins.js"></script>
+    <!-- main js -->
+    <script src="~/assets/js/flipclock.js"></script>
+
+    <script src="~/assets/js/main.js"></script>
+
+    <script src="~/assets/js/list.js"></script>
+
+    <script src="https://kit.fontawesome.com/ed27e25b43.js" crossorigin="anonymous"></script>
+    <script>
+        function loginphone() {
+            localStorage.setItem("path", window.location.href);
+            window.open("http://localhost:55132/Home/Login", target = "_self");
+        }
+    </script>
+
+    @RenderSection("scripts", required: false)
+    <!-- Modal -->
+    <div class="modal fade" id="quick-view" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <div class="tab-content">
+                                <div id="product-1" class="tab-pane fade in show active">
+                                    <div class="product-details-thumb">
+                                        <img src="assets/images/products/product-details/1.jpg" alt="" />
+                                    </div>
+                                </div>
+                                <div id="product-2" class="tab-pane fade">
+                                    <div class="product-details-thumb">
+                                        <img src="assets/images/products/product-details/2.jpg" alt="" />
+                                    </div>
+                                </div>
+                                <div id="product-3" class="tab-pane fade">
+                                    <div class="product-details-thumb">
+                                        <img src="assets/images/products/product-details/3.jpg" alt="" />
+                                    </div>
+                                </div>
+                            </div>
+                            <ul class="nav nav-tabs products-nav-tabs horizontal quick-view mt-10">
+                                <li><a class="active" data-toggle="tab" href="#product-1"><img src="assets/images/products/product-details/thumb-1.jpg" alt="" /></a></li>
+                                <li><a data-toggle="tab" href="#product-2"><img src="assets/images/products/product-details/thumb-2.jpg" alt="" /></a></li>
+                                <li><a data-toggle="tab" href="#product-3"><img src="assets/images/products/product-details/thumb-3.jpg" alt="" /></a></li>
+                            </ul>
+                        </div>
+                        <div class="col-lg-8">
+                            <div class="row">
+                                <div class="col-lg-8">
+                                    <div class="product-details-desc">
+                                        <h2>Apple The New MacBook Retina 2016 MLHA2 12 inches</h2>
+                                        <ul>
+                                            <li>1.6 GHz dual-core Intel Core i5 (Turbo Boost up to 2.7 GHz) with 3 MB shared L3 cache 8 GB of 1600 MHz LPDDR3 RAM; 128 GB PCIe-based flash storage</li>
+                                            <li>13.3-Inch (diagonal) LED-backlit Glossy Widescreen Display, 1440 x 900 resolution Intel HD Graphics 6000</li>
+                                            <li>OS X El Capitan, Up to 12 Hours of Battery Life Macbook Air does not have a Retina display on any model.</li>
+                                        </ul>
+                                        <div class="product-meta">
+                                            <ul class="list-none">
+                                                <li>SKU: 00012 <span>|</span></li>
+                                                <li>
+                                                    Categories:
+                                                    <a href="#">Tech</a>
+                                                    <a href="#">Macbook</a>
+                                                    <a href="#">Laptop</a>
+                                                    <span>|</span>
+                                                </li>
+                                                <li>
+                                                    Tags:
+                                                    <a href="#">Tech,</a>
+                                                    <a href="#">Apple</a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="social-icons style-5">
+                                            <span>Share Link:</span>
+                                            <a href="#"><i class="fa fa-facebook"></i></a>
+                                            <a href="#"><i class="fa fa-twitter"></i></a>
+                                            <a href="#"><i class="fa fa-google-plus"></i></a>
+                                            <a href="#"><i class="fa fa-rss"></i></a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <div class="product-action stuck text-left">
+                                        <div class="free-delivery">
+                                            <a href="#"><i class="ti-truck"></i> Free Delivery</a>
+                                        </div>
+                                        <div class="product-price-rating">
+                                            <div>
+                                                <del>629.99</del>
+                                            </div>
+                                            <span>$495.00</span>
+                                            <div class="pull-right">
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star"></i>
+                                                <i class="fa fa-star-o"></i>
+                                            </div>
+                                        </div>
+                                        <div class="product-colors mt-20">
+                                            <label>Select Color:</label>
+                                            <ul class="list-none">
+                                                <li>Red</li>
+                                                <li>Black</li>
+                                                <li>Blue</li>
+                                            </ul>
+
+                                        </div>
+                                        <div class="product-quantity mt-15">
+                                            <label>Quatity:</label>
+                                            <input type="number" value="1" />
+                                        </div>
+                                        <div class="add-to-get mt-50">
+                                            <a href="#" class="add-to-cart">Add to Cart</a>
+                                            <a href="#" class="add-to-cart compare">+ ADD to Compare</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
